@@ -377,9 +377,21 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
-    3. ...
+    1. Sur le chat et le café, les trois modèles sont d'accord : « Egyptian cat » en top 1 (42 %, 60 %, 40 %),
+       suivi de « tiger cat » et « tabby », et « espresso » (84 %, 95 %, 83 %). Chelsea est un chat tigré : les trois
+       premières réponses sont des classes de chats voisines, l'erreur fine est raisonnable. Sur l'astronaute et la
+       fusée, ils ne sont plus d'accord (stéthoscope / haltère / sac de frappe ; obélisque / missile / plateforme de
+       forage). Les erreurs restent « raisonnables » au sens visuel : formes verticales et élancées pour la fusée,
+       objets d'équipement pour l'astronaute.
+    2. Pour l'astronaute, classe absente d'ImageNet, la confiance maximale est faible (14 %, 12 %, 14 %). Mais ce
+       n'est pas une garantie : sur la fusée, ResNet-18 répond « obelisk » avec 54 %, plus que sa confiance sur le
+       chat (42 %). Le softmax répartit toujours 100 % entre les classes connues : un score de confiance seul ne
+       suffit pas à détecter une image hors domaine en production ; il faut un seuil réglé sur des données de
+       validation représentatives, et idéalement un mécanisme de rejet dédié.
+    3. Temps mesurés sur ce PC (CPU 6 threads, une image, après échauffement) : ResNet-18 18-19 ms, EfficientNet-B0
+       14-16 ms, DeiT-tiny 13-15 ms. Les trois sont largement assez rapides. Je déploierais EfficientNet-B0 : il est
+       presque aussi rapide que DeiT-tiny, il a le moins de paramètres (5,3 M) et, à l'étape 4, il donne les
+       meilleurs embeddings ; le classement exact des temps dépend de la machine et serait à re-mesurer sur le PC cible.
     """)
     return
 
@@ -457,9 +469,16 @@ def _(mo):
 def _(nn):
     def retirer_tete(modele):
         """Remplace la couche de classification par nn.Identity() et renvoie le modèle."""
-        # TODO 1 : trouvez la tête de classification et remplacez-la par nn.Identity().
-        # La même fonction doit marcher pour les trois modèles.
-        raise NotImplementedError("À compléter")
+        # ResNet (torchvision) : `fc` ; EfficientNet (torchvision) : `classifier` ; DeiT (timm) : `head`.
+        if hasattr(modele, "fc"):
+            modele.fc = nn.Identity()
+        elif hasattr(modele, "classifier"):
+            modele.classifier = nn.Identity()
+        elif hasattr(modele, "head"):
+            modele.head = nn.Identity()
+        else:
+            raise ValueError("tête de classification introuvable")
+        return modele
     return (retirer_tete,)
 
 
@@ -576,8 +595,16 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
+    1. Sur la validation (370 images), EfficientNet-B0 donne les meilleurs embeddings : 94,6 %, contre 92,7 % pour
+       DeiT-tiny et 91,6 % pour ResNet-18. Ce n'est pas le modèle qui a le plus de paramètres : c'est même celui qui
+       en a le moins (4,0 M sans la tête), contre 11,2 M pour ResNet-18. Prudence : à ± 2,5 points environ
+       (intervalle à 95 % sur 370 images), l'écart avec DeiT-tiny est à la limite du bruit ; celui avec ResNet-18
+       (3 points) est plus net.
+    2. Temps par image (lecture et prétraitement compris, lots de 32, CPU) : 17,1 ms pour EfficientNet-B0, 13,8 ms
+       pour DeiT-tiny, 19,1 ms pour ResNet-18. EfficientNet-B0 offre le meilleur compromis : la meilleure accuracy
+       pour un temps intermédiaire, et bien en dessous de toute contrainte de cadence réaliste. DeiT-tiny serait
+       le choix si le temps était la contrainte principale (−3,3 ms pour −1,9 point). ResNet-18 est dominé : plus
+       lent et moins précis.
     """)
     return
 
@@ -610,8 +637,16 @@ def _(np):
 
     def descripteurs_classiques(image):
         """image : PIL.Image -> vecteur numpy de longueur 1812 (HOG + histogrammes de couleur)."""
-        # TODO 2
-        raise NotImplementedError("À compléter")
+        rgb = np.asarray(image.convert("RGB").resize((128, 128)))
+        # HOG sur l'image en niveaux de gris, valeurs dans [0, 1] : 7 x 7 blocs x 2 x 2 cellules x 9 orientations = 1764
+        gris = rgb.mean(axis=2) / 255.0
+        v_hog = hog(gris, orientations=9, pixels_per_cell=(16, 16), cells_per_block=(2, 2))
+        # Un histogramme de 16 intervalles par canal, normalisé pour sommer à 1
+        histos = []
+        for c in range(3):
+            h, _ = np.histogram(rgb[..., c], bins=16, range=(0, 256))
+            histos.append(h / h.sum())
+        return np.concatenate([v_hog] + histos).astype(np.float64)
     return (descripteurs_classiques,)
 
 
@@ -686,9 +721,20 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
-    3. ...
+    1. L'écart est énorme et en faveur du deep learning : la baseline HOG + couleur + SVM (C = 10, réglé sur la
+       validation) atteint 10,5 % de validation, à peine 4 fois le hasard (2,7 %), contre 91,6 % à 94,6 % pour
+       les trois feature extractions, soit plus de 80 points d'écart. Le coût est modeste : 17 ms par image pour
+       EfficientNet-B0 contre 5,7 ms pour les descripteurs classiques, sur CPU, sans entraînement du backbone. L'écart
+       justifie largement ce coût.
+    2. Hypothèse : non. Le HOG à 128 × 128 décrit la silhouette grossière et l'histogramme de couleur la teinte
+       globale, sans position, en mélangeant l'animal et le fond. Deux races proches (par exemple deux terriers de
+       type bull, ou deux chats à poil court de même couleur) ont des silhouettes et des couleurs voisines : elles
+       devraient être confondues, et la couleur du fond devrait même dominer. On s'attend aussi à ce que le réseau
+       confonde surtout des races proches (vérifié à l'étape 7).
+    3. Un contrôle de couleur ou de forme simple et stable : par exemple trier des pièces sur un tapis roulant
+       selon leur couleur, sous un éclairage et un cadrage fixes, ou repérer des bouchons absents sur des bouteilles
+       toujours photographiées de la même façon. Les classes y diffèrent par un critère que l'on sait décrire à la
+       main, le fond est maîtrisé, et un SVM sur histogrammes ou HOG suffit, plus rapide et plus facile à expliquer.
     """)
     return
 
@@ -721,8 +767,15 @@ def _(mo):
 @app.function
 def geler_backbone(modele, n_etages_degeles):
     """Gèle tout sauf les n derniers étages de modele.features et modele.classifier. Renvoie le modèle."""
-    # TODO 3
-    raise NotImplementedError("À compléter")
+    # On repart toujours d'un réseau entièrement gelé, pour que des appels successifs restent cohérents
+    for p in modele.parameters():
+        p.requires_grad = False
+    if n_etages_degeles > 0:  # features[-0:] renverrait tous les étages
+        for p in modele.features[-n_etages_degeles:].parameters():
+            p.requires_grad = True
+    for p in modele.classifier.parameters():
+        p.requires_grad = True
+    return modele
 
 
 @app.cell(hide_code=True)
@@ -752,8 +805,13 @@ def _(mo):
 def _(torch):
     def creer_optimiseur(modele, lr_tete, lr_backbone):
         """Renvoie un AdamW avec un learning rate pour la tête et un autre pour le backbone dégelé."""
-        # TODO 4
-        raise NotImplementedError("À compléter")
+        params_tete = [p for p in modele.classifier.parameters() if p.requires_grad]
+        ids_tete = {id(p) for p in params_tete}
+        params_backbone = [p for p in modele.parameters() if p.requires_grad and id(p) not in ids_tete]
+        groupes = [{"params": params_tete, "lr": lr_tete}]
+        if params_backbone:  # backbone entièrement gelé : seul le groupe de la tête
+            groupes.append({"params": params_backbone, "lr": lr_backbone})
+        return torch.optim.AdamW(groupes, weight_decay=1e-4)
     return (creer_optimiseur,)
 
 
@@ -782,8 +840,18 @@ def _(mo):
 @app.function
 def entrainer_une_epoque(modele, chargeur, optimiseur, critere, appareil):
     """Entraîne le modèle sur un passage complet du chargeur. Renvoie la perte moyenne (float)."""
-    # TODO 5
-    raise NotImplementedError("À compléter")
+    modele.train()
+    somme_pertes, n_exemples = 0.0, 0
+    for x, y in chargeur:
+        x, y = x.to(appareil), y.to(appareil)
+        optimiseur.zero_grad()
+        perte = critere(modele(x), y)
+        perte.backward()
+        optimiseur.step()
+        # pondération par la taille du lot : le dernier lot peut être plus petit
+        somme_pertes += perte.item() * len(y)
+        n_exemples += len(y)
+    return float(somme_pertes / n_exemples)
 
 
 @app.cell(hide_code=True)
@@ -824,8 +892,8 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    cfg_blocs = mo.ui.slider(0, 4, value=2, label="Étages dégelés", show_value=True)
-    cfg_epoques = mo.ui.slider(1, 6, value=3, label="Époques", show_value=True)
+    cfg_blocs = mo.ui.slider(0, 4, value=4, label="Étages dégelés", show_value=True)
+    cfg_epoques = mo.ui.slider(1, 6, value=6, label="Époques", show_value=True)
     cfg_lr_tete = mo.ui.dropdown(["1e-2", "3e-3", "1e-3"], value="3e-3", label="LR tête")
     cfg_lr_backbone = mo.ui.dropdown(["1e-3", "3e-4", "1e-4", "3e-5"], value="3e-4", label="LR backbone")
     bouton_entrainement = mo.ui.run_button(label="Lancer le fine-tuning")
@@ -923,12 +991,33 @@ def _(mo):
 
     | Étages dégelés | Époques | LR tête | LR backbone | Accuracy de validation | Durée |
     |---|---|---|---|---|---|
-    | 0 | | | | | |
-    | | | | | | |
+    | 0 | 3 | 3e-3 | 3e-4 | 77,0 % | 36 s |
+    | 1 | 3 | 3e-3 | 3e-4 | 78,4 % | 36 s |
+    | 2 | 3 | 3e-3 | 3e-4 | 82,4 % | 38 s |
+    | 3 | 3 | 3e-3 | 3e-4 | 85,1 % | 56 s |
+    | 4 | 3 | 3e-3 | 3e-4 | 86,0 % | 92 s |
+    | 2 | 6 | 3e-3 | 3e-4 | 81,4 % | 144 s |
+    | 2 | 6 | 3e-3 | 1e-4 | 81,6 % | 112 s |
+    | 4 | 6 | 3e-3 | 1e-4 | 83,8 % | 146 s |
+    | **4** | **6** | **3e-3** | **3e-4** | **87,6 %** | 148 s (139 à 140 s lors des exécutions du notebook) |
 
-    Conclusion (à résolution égale, dégeler des étages vaut-il son coût par rapport à la tête seule ? Les écarts
-    dépassent-ils l'incertitude de mesure ? Comment le résultat se situe-t-il par rapport au meilleur score de
-    l'étape 4 ? Quelle configuration retenez-vous ?) : ...
+    Accuracy de validation à la dernière époque, 370 images, graine 0, 160 px. Les configurations ont été
+    entraînées avec la même cellule que ci-dessus, rejouée par `resultats_tp1/comparer_configs_finetuning.py`
+    (détail par époque dans `resultats_tp1/configs_finetuning_validation.json`, courbes dans
+    `resultats_tp1/figures/etape6_configurations_validation.png`). La configuration retenue, réentraînée ici,
+    redonne exactement 87,6 %.
+
+    Conclusion : à résolution égale, dégeler des étages vaut son coût. La tête seule plafonne à 77,0 % ; dégeler
+    2 étages apporte 5 points, 4 étages environ 9 à 11 points (86,0 % en 3 époques, 87,6 % en 6), pour un temps qui
+    reste de l'ordre de 1 à 2,5 minutes sur CPU. Avec ± 4 points d'incertitude sur 370 images, l'écart entre la tête
+    seule et 4 étages dégelés dépasse nettement le bruit ; les écarts de 1 à 3 points entre 3 et 4 étages, ou entre
+    3 et 6 époques, ne le dépassent pas. Un LR backbone plus faible (1e-4) fait un peu moins bien à nombre
+    d'époques égal. Par rapport à l'étape 4, le fine-tuning à 160 px reste **en dessous** de la feature
+    extraction d'EfficientNet-B0 à 224 px (94,6 %) : la résolution compte (la feature extraction voit des
+    images plus grandes, à la résolution de pré-entraînement) et 30 images par race suffisent à peine à adapter le
+    backbone. Configuration retenue pour le fine-tuning : **4 étages dégelés, 6 époques, LR tête 3e-3, LR backbone
+    3e-4**, la meilleure sur la validation. Si le modèle n'était pas imposé, la feature extraction à 224 px serait à
+    considérer en priorité.
     """)
     return
 
@@ -1004,8 +1093,12 @@ def _(mo):
 @app.function
 def paires_les_plus_confondues(matrice, noms, k=5):
     """matrice[i, j] = nombre d'images de classe i prédites j. Renvoie [(nom_i, nom_j, nombre), ...]."""
-    # TODO 6
-    raise NotImplementedError("À compléter")
+    n = len(matrice)
+    paires = [(noms[i], noms[j], int(matrice[i][j]))
+              for i in range(n) for j in range(n)
+              if i != j and matrice[i][j] > 0]
+    paires.sort(key=lambda p: p[2], reverse=True)  # tri stable : à égalité, l'ordre de la matrice est conservé
+    return paires[:k]
 
 
 @app.cell(hide_code=True)
@@ -1040,7 +1133,23 @@ def _(mo):
     résolution, modèle) proposeriez-vous pour les réduire ? Elles seraient à évaluer sur la validation, puis sur
     un nouveau jeu de test.
 
-    ...
+    Mesure finale (une seule fois, après le choix sur la validation) : **82,0 %** sur les 555 images de test pour
+    EfficientNet-B0 fine-tuné, contre **7,6 %** pour la baseline HOG + couleur + SVM sur les mêmes images.
+
+    Oui, ces confusions sont compréhensibles pour un humain, et elles confirment l'hypothèse de l'étape 5 : le
+    modèle confond des races proches. Les cinq paires les plus fréquentes sont American Pit Bull Terrier → American
+    Bulldog (4), Birman → Ragdoll (4), Basset Hound → Beagle (3), Havanese → English Cocker Spaniel (3) et
+    Staffordshire Bull Terrier → American Bulldog (3). Les terriers de type bull ont la même morphologie (tête
+    large, poil ras, robes blanches et fauves) ; le Birman et le Ragdoll sont deux chats à poil mi-long et à
+    masque (colorpoint) que même des non-spécialistes confondent ; le Basset et le Beagle sont deux chiens
+    courants tricolores. Sur les images de la paire la plus confondue, les pit bulls mal classés sont blancs ou
+    fauves avec une tête massive, comme les vrais American Bulldogs.
+
+    Pistes, à évaluer sur la validation puis sur un nouveau jeu de test : plus d'images par race, surtout pour
+    ces paires (30 par race, c'est peu) ; une résolution plus élevée (224 px au lieu de 160 px : la feature
+    extraction à 224 px fait déjà 94,6 % sur la validation), car les différences tiennent à des détails (forme du
+    museau, des oreilles) ; un recadrage sur l'animal pour réduire l'influence du fond ; un modèle plus grand ou
+    une augmentation de données plus variée.
     """)
     return
 
@@ -1085,8 +1194,27 @@ def _(torch):
     def grad_cam(modele, couche, image, classe=None):
         """image : tenseur (1, 3, H, W). Renvoie une carte numpy (h, w) dans [0, 1] pour `classe`
         (par défaut, la classe prédite)."""
-        # TODO 7
-        raise NotImplementedError("À compléter")
+        memoire = {}
+
+        def crochet_avant(module, entree, sortie):
+            memoire["activations"] = sortie
+            # appelé pendant la rétropropagation avec dy^c / dA
+            sortie.register_hook(lambda g: memoire.__setitem__("gradients", g))
+
+        crochet = couche.register_forward_hook(crochet_avant)
+        try:
+            scores = modele(image)
+            if classe is None:
+                classe = int(scores[0].argmax())
+            modele.zero_grad()
+            scores[0, classe].backward()
+        finally:
+            crochet.remove()
+        A = memoire["activations"][0]                   # (K, h, w)
+        alpha = memoire["gradients"][0].mean(dim=(1, 2))  # moyenne du gradient de chaque canal sur les positions
+        carte = torch.relu((alpha[:, None, None] * A).sum(dim=0)).detach().cpu()
+        carte = (carte - carte.min()) / (carte.max() - carte.min() + 1e-8)
+        return carte.numpy()
     return (grad_cam,)
 
 
@@ -1140,7 +1268,18 @@ def _(mo):
     **Votre réponse :** le modèle regarde-t-il l'animal ou autre chose (fond, coussin, main) ?
     Les erreurs s'expliquent-elles par la zone regardée ?
 
-    ...
+    Sur les quatre prédictions justes tirées au hasard, la carte couvre l'animal : la tête du Samoyède et du
+    Boxer (yeux, museau), le corps du Sphynx. Pour le Staffordshire Bull Terrier, la carte déborde largement sur
+    le plancher à lattes autour du chien : la prédiction est juste, mais en partie appuyée sur le fond.
+
+    Sur les quatre erreurs, la zone regardée explique souvent l'erreur. Beagle prédit German Shorthaired : la carte
+    est sur l'eau et le ciel, pas sur le chien. Leonberger prédit Keeshond : elle entoure l'animal mais s'appuie
+    surtout sur l'herbe et le fond. British Shorthair prédit Russian Blue : l'image est sombre et presque en
+    contre-jour, la carte est diffuse ; un chat gris uniforme est par ailleurs le signe distinctif du Russian Blue.
+    English Setter prédit English Cocker Spaniel : là, le modèle regarde bien le chien (oreilles longues et
+    frangées, tête) ; c'est une confusion de races proches, pas un artefact. Grad-CAM signale donc des erreurs liées
+    au fond, mais à 160 px la carte de 5 × 5 est grossière : ce sont des indices, pas une preuve, et huit
+    exemples ne suffisent pas à conclure sur l'ensemble du test.
     """)
     return
 
@@ -1199,13 +1338,52 @@ def _(
 
 
 @app.cell
+def _(Image, classes, grad_cam, mo, modele_ft, ok_todo7, plt, skdata, tp):
+    # Démonstration sans téléversement : le même traitement que la mini-application, appliqué à deux images
+    # fournies par scikit-image, un chat (Chelsea, chat tigré) et une tasse de café (ni chat ni chien).
+    tp.bloquer_si(not ok_todo7, mo, "Terminez le TODO 7 d'abord.")
+    for _p in modele_ft.parameters():
+        _p.requires_grad_(True)
+    _fig, _ax = plt.subplots(2, 2, figsize=(7, 6.8))
+    _textes = []
+    for _k, (_nom, _arr) in enumerate([("chat (Chelsea)", skdata.chelsea()), ("café (hors domaine)", skdata.coffee())]):
+        _x = tp.transformation(160)(Image.fromarray(_arr).convert("RGB"))[None].to(tp.appareil())
+        _pr = modele_ft(_x).softmax(-1)[0].detach().cpu()
+        _top = _pr.topk(3)
+        _carte = grad_cam(modele_ft, modele_ft.features[-1], _x, classe=int(_top.indices[0]))
+        _ax[_k, 0].imshow(tp.denormaliser(_x[0]))
+        _ax[_k, 0].set_title(_nom, fontsize=9)
+        _ax[_k, 1].imshow(tp.superposer(tp.denormaliser(_x[0]), _carte))
+        _ax[_k, 1].set_title(f"Grad-CAM : {classes[int(_top.indices[0])]}", fontsize=9)
+        _textes.append(f"**{_nom}** : " + ", ".join(f"{classes[i]} {v:.0%}" for v, i in
+                                                   zip(_top.values.tolist(), _top.indices.tolist())))
+    for _a in _ax.ravel():
+        _a.axis("off")
+    _fig.tight_layout()
+    mo.vstack([mo.md("Démonstration de la mini-application sur deux images fournies :"), _fig,
+               mo.md("\n\n".join(_textes))])
+    return
+
+
+@app.cell
 def _(mo):
     mo.md(r"""
     **Votre réponse :** sur une image qui n'est ni un chat ni un chien, que renvoie le modèle ? Ses probabilités,
     qui somment toujours à 100 % sur les 37 races, permettent-elles de le détecter ? En service, qu'est-ce qui
     différera des images de test (photos d'utilisateurs, appareils, cadrage) ?
 
-    ...
+    Démonstration ci-dessus, sur deux images fournies par scikit-image (la mini-application elle-même attend un
+    fichier déposé, ce qu'une exécution automatique ne peut pas faire). La tasse de café, ni chat ni chien, est
+    classée **Sphynx à 38 %** (puis Chihuahua 7 %, Bombay 6 %), avec une carte Grad-CAM sur la soucoupe et le fond :
+    le modèle donne toujours une race. Ses probabilités, qui somment à 100 % sur les 37 races, ne permettent pas de
+    le détecter de façon fiable : 38 % sur le café, c'est plus que la confiance donnée au vrai chat Chelsea
+    (British Shorthair 25 %, chat tigré qui n'appartient d'ailleurs à aucune des 37 races). Un seuil de confiance
+    rejetterait les deux ou aucun ; il faudrait une classe « autre », un détecteur chat/chien en amont, ou une
+    détection d'images hors distribution.
+
+    En service, les images différeront du test : photos de smartphones de qualités diverses, cadrages serrés ou
+    lointains, plusieurs animaux, éclairages et fonds différents, races croisées ou absentes des 37, et des images
+    sans animal. Le score de 82,0 % mesuré sur Oxford Pets ne s'applique qu'à des images semblables à ce jeu.
     """)
     return
 
@@ -1226,13 +1404,13 @@ def _(mo):
     | Rubrique | Votre réponse |
     |---|---|
     | Problème métier | Reconnaître la race d'un animal à partir d'une photo |
-    | Baseline classique et son score (test) | ... |
-    | Modèle retenu et pourquoi | ... |
-    | Métrique principale et score obtenu (test, avec son intervalle à 95 %) | ... |
-    | Coût (temps d'entraînement, temps d'inférence, matériel) | ... |
-    | Principaux cas d'échec | ... |
-    | Le deep learning est-il justifié ici ? | ... |
-    | Déployable en l'état ? Sinon, que manque-t-il ? | ... |
+    | Baseline classique et son score (test) | HOG + histogrammes de couleur + SVM RBF (C = 10, choisi sur la validation) : **7,6 %** sur les 555 images de test (10,5 % en validation ; hasard 2,7 %) |
+    | Modèle retenu et pourquoi | EfficientNet-B0 pré-entraîné sur ImageNet, fine-tuné à 160 px, 4 étages dégelés, 6 époques, LR tête 3e-3 / backbone 3e-4 : meilleure des 9 configurations comparées sur la validation (87,6 %). Modèle imposé par le TD car le moins coûteux par image ; à noter, la feature extraction du même réseau à 224 px fait mieux en validation (94,6 %) |
+    | Métrique principale et score obtenu (test, avec son intervalle à 95 %) | Accuracy (classes équilibrées, 15 images par race) : **82,0 %** sur 555 images, intervalle à 95 % ≈ [78,8 % ; 85,2 %] (± 1,96 · √(0,82 · 0,18 / 555) ≈ ± 3,2 points) |
+    | Coût (temps d'entraînement, temps d'inférence, matériel) | PC de bureau, CPU seul (6 threads, PyTorch CPU) : entraînement ≈ 140 s (139 à 140 s mesurés) ; inférence EfficientNet-B0 ≈ 6,4 ms par image à 160 px en lot de 32 (`verifier_installation.py`), 14 à 16 ms pour une image seule à 224 px (étape 2) ; 4,0 M paramètres sans la tête |
+    | Principaux cas d'échec | Races proches : American Pit Bull Terrier / Staffordshire → American Bulldog, Birman → Ragdoll, Basset → Beagle, Havanese → English Cocker ; images où le fond domine (Grad-CAM sur l'eau, l'herbe) ou sombres ; images hors domaine classées avec assurance (café → Sphynx 38 %) |
+    | Le deep learning est-il justifié ici ? | Oui, sans ambiguïté : +74 points sur le test par rapport à la baseline (82,0 % contre 7,6 %), pour quelques millisecondes par image sur CPU et deux minutes d'entraînement |
+    | Déployable en l'état ? Sinon, que manque-t-il ? | Non. Il manque : un rejet des images qui ne sont ni chat ni chien, une meilleure accuracy sur les races proches (plus d'images, 224 px), une évaluation sur des photos d'utilisateurs réels, un seuil de confiance réglé sur une validation représentative, et un suivi en service (distribution des scores, taux de rejet) |
     """)
     return
 

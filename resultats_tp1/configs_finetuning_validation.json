@@ -1,0 +1,197 @@
+[
+ {
+  "étages dégelés": 0,
+  "époques": 3,
+  "lr tête": "3e-3",
+  "lr backbone": "3e-4",
+  "paramètres entraînables (M)": 0.05,
+  "perte par époque": [
+   2.748,
+   1.4983,
+   1.2657
+  ],
+  "accuracy validation par époque": [
+   0.7108,
+   0.773,
+   0.7703
+  ],
+  "accuracy validation finale": 0.7703,
+  "durée (s)": 36
+ },
+ {
+  "étages dégelés": 1,
+  "époques": 3,
+  "lr tête": "3e-3",
+  "lr backbone": "3e-4",
+  "paramètres entraînables (M)": 0.46,
+  "perte par époque": [
+   2.6956,
+   1.4236,
+   1.1937
+  ],
+  "accuracy validation par époque": [
+   0.7297,
+   0.7838,
+   0.7838
+  ],
+  "accuracy validation finale": 0.7838,
+  "durée (s)": 36
+ },
+ {
+  "étages dégelés": 2,
+  "époques": 3,
+  "lr tête": "3e-3",
+  "lr backbone": "3e-4",
+  "paramètres entraînables (M)": 1.18,
+  "perte par époque": [
+   2.588,
+   1.3127,
+   1.0761
+  ],
+  "accuracy validation par époque": [
+   0.7541,
+   0.8054,
+   0.8243
+  ],
+  "accuracy validation finale": 0.8243,
+  "durée (s)": 38
+ },
+ {
+  "étages dégelés": 4,
+  "époques": 3,
+  "lr tête": "3e-3",
+  "lr backbone": "3e-4",
+  "paramètres entraînables (M)": 3.75,
+  "perte par époque": [
+   2.4807,
+   1.1514,
+   0.9304
+  ],
+  "accuracy validation par époque": [
+   0.7919,
+   0.8541,
+   0.8595
+  ],
+  "accuracy validation finale": 0.8595,
+  "durée (s)": 92
+ },
+ {
+  "étages dégelés": 2,
+  "époques": 6,
+  "lr tête": "3e-3",
+  "lr backbone": "3e-4",
+  "paramètres entraînables (M)": 1.18,
+  "perte par époque": [
+   2.588,
+   1.3127,
+   1.0761,
+   0.9686,
+   0.9123,
+   0.8838
+  ],
+  "accuracy validation par époque": [
+   0.7541,
+   0.8054,
+   0.8243,
+   0.8486,
+   0.8405,
+   0.8135
+  ],
+  "accuracy validation finale": 0.8135,
+  "durée (s)": 144
+ },
+ {
+  "étages dégelés": 2,
+  "époques": 6,
+  "lr tête": "3e-3",
+  "lr backbone": "1e-4",
+  "paramètres entraînables (M)": 1.18,
+  "perte par époque": [
+   2.6811,
+   1.402,
+   1.1693,
+   1.0552,
+   0.9852,
+   0.9462
+  ],
+  "accuracy validation par époque": [
+   0.7378,
+   0.7838,
+   0.8081,
+   0.8081,
+   0.8189,
+   0.8162
+  ],
+  "accuracy validation finale": 0.8162,
+  "durée (s)": 112
+ },
+ {
+  "étages dégelés": 3,
+  "époques": 3,
+  "lr tête": "3e-3",
+  "lr backbone": "3e-4",
+  "paramètres entraînables (M)": 3.2,
+  "perte par époque": [
+   2.5068,
+   1.1866,
+   0.9688
+  ],
+  "accuracy validation par époque": [
+   0.7973,
+   0.8378,
+   0.8514
+  ],
+  "accuracy validation finale": 0.8514,
+  "durée (s)": 56
+ },
+ {
+  "étages dégelés": 4,
+  "époques": 6,
+  "lr tête": "3e-3",
+  "lr backbone": "3e-4",
+  "paramètres entraînables (M)": 3.75,
+  "perte par époque": [
+   2.4807,
+   1.1514,
+   0.9304,
+   0.852,
+   0.8302,
+   0.8092
+  ],
+  "accuracy validation par époque": [
+   0.7919,
+   0.8541,
+   0.8595,
+   0.8838,
+   0.8811,
+   0.8757
+  ],
+  "accuracy validation finale": 0.8757,
+  "durée (s)": 148
+ },
+ {
+  "étages dégelés": 4,
+  "époques": 6,
+  "lr tête": "3e-3",
+  "lr backbone": "1e-4",
+  "paramètres entraînables (M)": 3.75,
+  "perte par époque": [
+   2.6204,
+   1.2697,
+   1.0342,
+   0.9285,
+   0.8845,
+   0.8562
+  ],
+  "accuracy validation par époque": [
+   0.7486,
+   0.8297,
+   0.8351,
+   0.8595,
+   0.8541,
+   0.8378
+  ],
+  "accuracy validation finale": 0.8378,
+  "durée (s)": 146
+ }
+]

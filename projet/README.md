@@ -2,6 +2,15 @@
 
 Le sujet, l'organisation et la notation sont dans [`SUJET.md`](SUJET.md).
 
-Les notebooks du projet se rangent ici, organisés comme vous le souhaitez. Pour en démarrer un, vous pouvez
-copier `brique_modele.py` et l'ouvrir avec `marimo edit projet/<nom du fichier>.py` depuis la racine du dépôt.
-Remplacez ce fichier par votre propre README : il doit dire dans quel ordre lancer vos notebooks.
+## Ordre de lancement des notebooks
+
+Depuis la racine du dépôt, après `uv sync`, avec NEU-DET décompressé dans `donnees/NEU/` :
+
+1. `brique1_classification.py` : type de défaut (baseline HOG + LBP + SVM, feature extraction et fine-tuning
+   d'EfficientNet-B0), comparaison sur la validation uniquement. `uv run marimo edit projet/brique1_classification.py`
+
+Les résultats du fine-tuning et les poids du meilleur modèle sont sauvegardés dans `resultats_brique1/` :
+le notebook les recharge au lieu de réentraîner (supprimez le dossier pour tout refaire). Les copies avec
+sorties sont dans `__marimo__/`.
+
+`brique_modele.py` est le gabarit fourni pour démarrer une nouvelle brique.
