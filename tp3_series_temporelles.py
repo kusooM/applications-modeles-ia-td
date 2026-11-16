@@ -237,8 +237,18 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
+    1. Deux régularités. **Journalière** : la température d'huile suit la charge, avec un cycle d'environ
+       2,4 °C d'amplitude entre l'heure la plus chaude et la plus fraîche (troisième graphique). Ce cycle est
+       faible devant les variations d'un jour à l'autre (zoom sur deux semaines). **Saisonnière** : l'huile est
+       plus chaude en été (pic à l'été 2016, remontée au printemps-été 2017). Et une **tendance de fond à la
+       baisse** : la moyenne trimestrielle passe de 29,4 °C (été 2016) à 16,9 °C (été 2017), puis 4,3 °C
+       (début 2018).
+    2. Non. La moyenne d'OT vaut 17,1 °C sur les 12 mois d'entraînement, 15,6 °C sur la validation et
+       **4,8 °C** sur le test, avec un écart-type trois fois plus faible (3,1 °C contre 9,2 °C). C'est un
+       **décalage de distribution** (dérive) : après normalisation avec les statistiques de l'entraînement, le
+       test se situe autour de -1,3, dans une zone que le modèle a peu vue. Un modèle qui a appris des niveaux
+       absolus (« la température tourne autour de 17 °C ») va tirer ses prévisions vers ces niveaux et se
+       tromper systématiquement en test.
     """)
     return
 
@@ -263,7 +273,13 @@ def _(mo):
 def decouper_et_normaliser(valeurs, n_train, n_val, n_test):
     """Découpage chronologique puis normalisation avec les statistiques de l'entraînement."""
     # TODO 1
-    raise NotImplementedError("À compléter")
+    train = valeurs[:n_train]
+    val = valeurs[n_train:n_train + n_val]
+    test = valeurs[n_train + n_val:n_train + n_val + n_test]
+    moyenne = train.mean(axis=0)
+    ecart_type = train.std(axis=0)
+    return ((train - moyenne) / ecart_type, (val - moyenne) / ecart_type, (test - moyenne) / ecart_type,
+            moyenne, ecart_type)
 
 
 @app.cell(hide_code=True)
@@ -295,7 +311,10 @@ def _(np):
     def creer_fenetres(serie, taille_entree, horizon):
         """Série 1D -> X (N, taille_entree), Y (N, horizon)."""
         # TODO 2
-        raise NotImplementedError("À compléter")
+        n = len(serie) - taille_entree - horizon + 1
+        X = np.stack([serie[i:i + taille_entree] for i in range(n)])
+        Y = np.stack([serie[i + taille_entree:i + taille_entree + horizon] for i in range(n)])
+        return X, Y
     return (creer_fenetres,)
 
 
@@ -357,12 +376,13 @@ def _(np):
     def prevision_naive(X, horizon):
         """Répète la dernière valeur observée."""
         # TODO 3a
-        raise NotImplementedError("À compléter")
+        return np.repeat(X[:, -1:], horizon, axis=1)
 
     def prevision_saisonniere(X, horizon, periode=24):
         """Recopie ce qui s'est passé une période plus tôt (horizon <= periode)."""
         # TODO 3b
-        raise NotImplementedError("À compléter")
+        debut = X.shape[1] - periode
+        return X[:, debut:debut + horizon].copy()
     return prevision_naive, prevision_saisonniere
 
 
@@ -435,7 +455,13 @@ def _(mo):
 @app.cell
 def _(mo):
     mo.md(r"""
-    **Votre réponse :** ...
+    **Votre réponse :** Non : la saisonnière (MAE 1,54 °C) fait **moins bien** que la naïve (1,27 °C), et la
+    Ridge fait mieux que les deux (1,15 °C). Ce n'est pas ce que suggérait un premier coup d'œil au cycle
+    journalier, mais c'est cohérent avec l'exploration : le cycle journalier ne fait que 2,4 °C d'amplitude,
+    alors que le niveau de l'huile (inertie thermique, météo, charge du jour) varie davantage d'un jour à
+    l'autre. La saisonnière recopie la journée d'hier, donc elle hérite de tout l'écart de niveau accumulé en
+    24 h ; la naïve part du niveau actuel, exact pour les premières heures de l'horizon. La Ridge combine les
+    deux informations (niveau récent et forme du cycle) avec des poids appris, d'où son avantage.
     """)
     return
 
@@ -498,7 +524,7 @@ def _(nn, torch):
         def forward(self, x):  # x : (lot, canaux, temps)
             """Convolution qui conserve la longueur et ne regarde jamais le futur."""
             # TODO 4
-            raise NotImplementedError("À compléter")
+            return self.conv(torch.nn.functional.pad(x, (self.marge, 0)))
     return (ConvCausale,)
 
 
@@ -559,7 +585,7 @@ def _(mo):
 def decouper_en_patches(x, taille, pas):
     """(lot, longueur) -> (lot, n_patches, taille)."""
     # TODO 5
-    raise NotImplementedError("À compléter")
+    return x.unfold(1, taille, pas)
 
 
 @app.cell(hide_code=True)
@@ -620,7 +646,8 @@ def _(nn):
         def forward(self, x):  # x : (lot, longueur)
             """Le modèle interne prédit des écarts par rapport à la dernière valeur observée."""
             # TODO 6
-            raise NotImplementedError("À compléter")
+            dernier = x[:, -1:]
+            return self.modele(x - dernier) + dernier
     return (PrevisionNormalisee,)
 
 
@@ -769,9 +796,24 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
-    3. ...
+    1. **Sans** normalisation par fenêtre, aucun réseau ne bat la naïve (1,27 °C) : LSTM 1,78, TCN 1,70,
+       PatchTST 2,00 °C. **Avec**, les trois la battent : LSTM 1,20, TCN 1,18, PatchTST 1,19 °C. Le
+       prétraitement fait gagner 0,5 à 0,8 °C, alors que les trois architectures ne diffèrent entre elles que
+       de 0,02 °C une fois normalisées. Conclusion : face à une série qui dérive, la façon de présenter les
+       données (prédire des écarts au présent plutôt que des niveaux absolus) compte bien plus que le choix
+       de l'architecture.
+    2. Le meilleur modèle est la **régression linéaire Ridge** : 1,15 °C, avec 2 328 paramètres et 0,02 s
+       d'entraînement. Les réseaux, même normalisés, restent derrière (1,18 à 1,20 °C) avec 18 712 (LSTM),
+       28 920 (TCN) et 85 656 (PatchTST) paramètres, soit 8 à 37 fois plus, et 7 à 32 s d'entraînement, soit
+       300 à 1 500 fois plus.
+    3. Non : une fois normalisé, PatchTST (1,19 °C) est entre le TCN (1,18) et le LSTM (1,20), avec le plus de
+       paramètres ; sans normalisation c'est le pire (2,00). Ici on a une seule série univariée, environ
+       8 500 fenêtres d'entraînement très corrélées entre elles et un horizon court (24 h) : l'attention n'a
+       rien de plus à exploiter qu'un modèle linéaire. Il pourrait prendre l'avantage avec **beaucoup de
+       données** (des années de relevés, ou un pré-entraînement), **beaucoup de séries** apprises ensemble
+       (des centaines de transformateurs ou de capteurs, ce que PatchTST exploite avec l'indépendance des
+       canaux), et des **horizons et contextes longs** (prévoir 96 à 720 h à partir de semaines d'historique),
+       où les dépendances lointaines comptent et où le coût quadratique est maîtrisé par les patches.
     """)
     return
 
@@ -899,11 +941,16 @@ def _(mo):
 
 
 @app.cell
-def _(torch):
+def _(np, torch):
     def erreur_reconstruction(modele, X):
         """Une erreur quadratique moyenne par fenêtre : tableau numpy de forme (N,)."""
         # TODO 7
-        raise NotImplementedError("À compléter")
+        _param = next(modele.parameters(), None)
+        _dev = _param.device if _param is not None else torch.device("cpu")
+        _x = torch.as_tensor(np.asarray(X), dtype=torch.float32).to(_dev)
+        with torch.no_grad():
+            _rec = modele(_x)
+        return ((_rec - _x) ** 2).mean(dim=tuple(range(1, _x.dim()))).cpu().numpy()
     return (erreur_reconstruction,)
 
 
@@ -935,7 +982,13 @@ def _(np):
     def precision_rappel(scores, etiquettes, seuil):
         """Renvoie (precision, rappel) pour les alertes scores > seuil."""
         # TODO 8
-        raise NotImplementedError("À compléter")
+        alertes = np.asarray(scores) > seuil
+        etiquettes = np.asarray(etiquettes)
+        vrais_positifs = int((alertes & (etiquettes == 1)).sum())
+        n_alertes, n_anomalies = int(alertes.sum()), int((etiquettes == 1).sum())
+        precision = vrais_positifs / n_alertes if n_alertes else 0.0
+        rappel = vrais_positifs / n_anomalies if n_anomalies else 0.0
+        return precision, rappel
     return (precision_rappel,)
 
 
@@ -1119,7 +1172,34 @@ def _(mo):
        cas, que faudrait-il prévoir pour un système qui reste en service plusieurs mois ?
     3. Quels types d'anomalies injectées sont les plus difficiles à détecter, et pourquoi ?
 
-    ...
+    Réponses :
+
+    1. **Panne 50 fois plus chère qu'un déplacement** (par exemple coûts 1 et 50, ou 5 et 250) : le coût sur la
+       validation est minimal au **centile 50**, la borne basse du curseur ; on aurait même intérêt à descendre
+       plus bas. C'est logique : 25 % des fenêtres sont anormales et un oubli coûte bien plus qu'une fausse
+       alerte, donc on privilégie le rappel. Sur le test, ce seuil donne 104 alertes : 58 fausses, 14 anomalies
+       manquées, précision 44 %, rappel 77 %. **Deux alertes par semaine au maximum** : les fenêtres de 48 h
+       sont espacées de 12 h, soit 14 fenêtres par semaine et environ 34 alertes sur les 17 semaines de test.
+       Il faut monter vers le **centile 80 de la validation** : 29 alertes sur le test (environ 1,7 par
+       semaine), précision 69 %, mais rappel de 33 % seulement. La contrainte de capacité de l'équipe se paie
+       en pannes manquées : c'est un arbitrage à faire valider par le métier.
+    2. Pas vraiment. Au centile 85, la validation lève 36 alertes, mais le test n'en lève que 15 (3 fausses,
+       48 oublis, rappel 20 %) ; au centile 90, **aucune** alerte sur le test. Les médianes des scores sont
+       proches (0,080 en validation, 0,077 en test), mais la queue de distribution diffère : le score dépassé par
+       une fenêtre sur dix vaut 0,257 en validation et 0,165 en test. Les anomalies injectées ne touchent pas les
+       mêmes canaux sur les deux périodes, et le niveau des signaux a dérivé. Un seuil exprimé en valeur absolue
+       ne se transporte donc pas bien. Pour un système en service plusieurs mois, il faut **surveiller la
+       distribution des scores** (dérive), **recalibrer le seuil** régulièrement sur une fenêtre glissante
+       récente (par exemple un centile des scores du dernier mois), **ré-entraîner l'autoencodeur** sur des
+       données normales récentes, et suivre en continu les fausses alertes et les oublis remontés par les
+       techniciens.
+    3. Score maximal atteint par chaque anomalie de test, rapporté au seuil du centile 90 de la validation :
+       **capteur figé** 0,21 à 0,77, **bruit** 0,39 à 0,55, **pic** 0,51 à 0,81, **dérive** 0,76 à 0,90. Les
+       plus difficiles sont le **capteur figé** : une valeur constante est un signal lisse et plausible, que
+       l'autoencodeur reconstruit très bien (son erreur est même plus faible que sur un signal normal) ;
+       et le **bruit** ou le **pic** : 2 à 12 heures anormales sur un seul des 7 canaux, diluées dans une
+       moyenne sur 48 heures × 7 canaux. La **dérive** (+3 écarts-types sur 24 h) apporte le plus d'énergie
+       à l'erreur et ressort le mieux.
     """)
     return
 
@@ -1138,14 +1218,14 @@ def _(mo):
     | Rubrique | Prévision de la température | Détection d'anomalies |
     |---|---|---|
     | Problème métier | Anticiper une surchauffe du transformateur | Alerter l'opérateur sur un comportement anormal |
-    | Baseline classique et son score | ... | ... |
-    | Modèle retenu et pourquoi | ... | ... |
-    | Métrique principale et score obtenu | ... | ... |
-    | Seuil ou réglage retenu, justification métier | ... | ... |
-    | Coût (entraînement, inférence, matériel) | ... | ... |
-    | Principaux cas d'échec | ... | ... |
-    | Le deep learning est-il justifié ici ? | ... | ... |
-    | Déployable en l'état ? Sinon, que manque-t-il ? | ... | ... |
+    | Baseline classique et son score | Naïve : MAE test 1,27 °C ; saisonnière 1,54 °C ; **Ridge 1,15 °C** | ACP : AP 0,445 (meilleur F1 0,53) ; Isolation Forest : AP 0,307 (F1 0,42) ; hasard : 0,253 |
+    | Modèle retenu et pourquoi | **Ridge** sur les 96 dernières heures : meilleure MAE du tableau, 2 328 paramètres, interprétable. Les réseaux n'approchent qu'avec la normalisation par fenêtre (TCN 1,18 °C) | **Autoencodeur convolutif** : meilleure AP (0,571, F1 0,61), nettement devant l'ACP, pour un modèle de quelques milliers de paramètres |
+    | Métrique principale et score obtenu | MAE en °C sur les 24 h à venir : **1,15 °C** sur 4 mois de test | Précision moyenne (AP), indépendante du seuil : **0,571** sur 237 fenêtres de test (25 % anormales) |
+    | Seuil ou réglage retenu, justification métier | Horizon 24 h, contexte 96 h, alpha = 10. Une MAE de 1,15 °C suffit pour anticiper une surchauffe de plusieurs degrés ; pour les alertes, prévoir une marge de 2 à 3 °C sous la limite | Centile 50 de la validation si une panne coûte 50 fois une fausse alerte (rappel 77 %, précision 44 % sur le test) ; centile 80 si l'équipe ne traite que 2 alertes par semaine (rappel 33 %) |
+    | Coût (entraînement, inférence, matériel) | 0,02 s d'entraînement sur CPU, inférence = un produit matriciel, embarquable partout | Moins de 30 s d'entraînement sur CPU, inférence négligeable (petit réseau convolutif) ; pas de GPU nécessaire |
+    | Principaux cas d'échec | Changements brusques de charge, dérive du niveau entre périodes (le test est bien plus froid que l'entraînement) | Capteur figé et pics brefs sur un seul canal (dilués dans la fenêtre) ; seuil qui ne se transporte pas d'une période à l'autre (0 alerte au centile 90) |
+    | Le deep learning est-il justifié ici ? | **Non** : les réseaux font moins bien que la Ridge pour 8 à 37 fois plus de paramètres et 300 à 1 500 fois plus de temps d'entraînement | **Oui, modérément** : +0,13 d'AP sur l'ACP pour un coût toujours faible ; mais les anomalies sont injectées, il faut confirmer sur de vraies pannes |
+    | Déployable en l'état ? Sinon, que manque-t-il ? | Presque : il faut ré-entraîner régulièrement (dérive), ajouter les canaux de charge et la météo, et un intervalle de confiance sur la prévision | Non : validation sur des anomalies réelles, recalibrage périodique du seuil, suivi de la dérive des scores, et indication du canal en cause pour le technicien |
     """)
     return
 
@@ -1168,7 +1248,25 @@ def _(mo):
     classique a-t-elle fait jeu égal ou mieux ? Proposez une règle pratique pour décider, au début d'un
     projet, s'il faut investir dans un réseau de neurones.
 
-    ...
+    **Le deep learning a nettement gagné** quand les données sont **non structurées et de grande dimension** :
+    images au TD 1 (EfficientNet-B0 fine-tuné à 82,0 % sur le test, contre 7,6 % pour HOG + couleur + SVM)
+    et détection d'objets au TD 2 (YOLO : F1 de 0,90 sur les casques contre 0,09 pour des règles de couleur
+    et de forme, et seule méthode capable de détecter une absence de casque). Dans ces cas, aucune
+    caractéristique écrite à la main ne capte ce qui compte, et des modèles **pré-entraînés** sur des millions
+    d'images apportent un savoir qu'on ne peut pas reconstruire avec peu de données.
+
+    **Le classique a fait jeu égal ou mieux** sur les séries temporelles : en prévision, la Ridge (1,15 °C)
+    bat les trois réseaux, et la naïve bat même tous les réseaux non normalisés. En détection d'anomalies,
+    l'autoencodeur gagne (AP 0,57 contre 0,45 pour l'ACP), mais l'écart est modeste, et sur SKAB l'Isolation
+    Forest reste proche quand le « normal » est bien défini. Ici les données sont peu nombreuses,
+    de faible dimension, et la structure (inertie, cycle journalier) est presque linéaire ; le prétraitement
+    (normalisation par fenêtre, choix du seuil, définition du normal) compte plus que l'architecture.
+
+    **Règle pratique.** Toujours commencer par une baseline simple (naïve, linéaire, arbres) et mesurer.
+    Investir dans un réseau si (1) les données sont brutes et de grande dimension (images, son, texte) ou
+    (2) il existe un modèle pré-entraîné adapté, ou (3) on dispose de beaucoup de données et de motifs non
+    linéaires que la baseline ne capte pas. Sinon, n'y aller que si le gain mesuré sur la validation dépasse
+    nettement le bruit **et** justifie le surcoût (entraînement, inférence, maintenance, explicabilité).
     """)
     return
 
