@@ -1,0 +1,52 @@
+{
+ "systèmes": [
+  {
+   "système (test)": "référence sans deep learning",
+   "type image (accuracy)": 0.9217,
+   "précision boîtes": 0.448,
+   "rappel": 0.351,
+   "rappel typé": 0.328,
+   "F1": 0.394,
+   "trouvés": 505,
+   "oubliés": 933,
+   "fausses alertes": 623,
+   "fausses alertes / image": 1.04,
+   "coût": 9953
+  },
+  {
+   "système (test)": "YOLOv8n PyTorch, 320 px (non optimisé)",
+   "type image (accuracy)": 0.9633,
+   "précision boîtes": 0.481,
+   "rappel": 0.912,
+   "rappel typé": 0.91,
+   "F1": 0.63,
+   "trouvés": 1312,
+   "oubliés": 126,
+   "fausses alertes": 1413,
+   "fausses alertes / image": 2.35,
+   "coût": 2673
+  },
+  {
+   "système (test)": "SYSTÈME RETENU : YOLOv8n PyTorch, 224 px",
+   "type image (accuracy)": 0.95,
+   "précision boîtes": 0.586,
+   "rappel": 0.853,
+   "rappel typé": 0.85,
+   "F1": 0.695,
+   "trouvés": 1226,
+   "oubliés": 212,
+   "fausses alertes": 866,
+   "fausses alertes / image": 1.44,
+   "coût": 2986
+  }
+ ],
+ "mAP@0.5 test": 0.748,
+ "AP@0.5 par type": {
+  "crazing": 0.411,
+  "inclusion": 0.806,
+  "patches": 0.927,
+  "pitted_surface": 0.783,
+  "rolled-in_scale": 0.641,
+  "scratches": 0.918
+ }
+}

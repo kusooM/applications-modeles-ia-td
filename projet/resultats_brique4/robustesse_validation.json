@@ -1,0 +1,62 @@
+[
+ {
+  "dégradation": "aucune",
+  "type image (accuracy)": 0.975,
+  "rappel": 0.875,
+  "rappel typé": 0.867,
+  "fausses alertes / image": 1.48,
+  "coût": 508,
+  "luminosité moyenne": 128.202,
+  "contraste (écart-type des pixels)": 25.307,
+  "confiance de la boîte la plus sûre": 0.617,
+  "boîtes / image": 3.4
+ },
+ {
+  "dégradation": "flou",
+  "type image (accuracy)": 0.65,
+  "rappel": 0.578,
+  "rappel typé": 0.498,
+  "fausses alertes / image": 1.14,
+  "coût": 1247,
+  "luminosité moyenne": 127.702,
+  "contraste (écart-type des pixels)": 22.965,
+  "confiance de la boîte la plus sûre": 0.691,
+  "boîtes / image": 2.408
+ },
+ {
+  "dégradation": "sous-exposition",
+  "type image (accuracy)": 0.9417,
+  "rappel": 0.844,
+  "rappel typé": 0.837,
+  "fausses alertes / image": 1.28,
+  "coût": 564,
+  "luminosité moyenne": 76.526,
+  "contraste (écart-type des pixels)": 15.194,
+  "confiance de la boîte la plus sûre": 0.597,
+  "boîtes / image": 3.133
+ },
+ {
+  "dégradation": "surexposition",
+  "type image (accuracy)": 0.9667,
+  "rappel": 0.875,
+  "rappel typé": 0.871,
+  "fausses alertes / image": 1.51,
+  "coût": 511,
+  "luminosité moyenne": 168.829,
+  "contraste (écart-type des pixels)": 28.224,
+  "confiance de la boîte la plus sûre": 0.619,
+  "boîtes / image": 3.425
+ },
+ {
+  "dégradation": "bruit",
+  "type image (accuracy)": 0.3833,
+  "rappel": 0.297,
+  "rappel typé": 0.259,
+  "fausses alertes / image": 0.63,
+  "coût": 1926,
+  "luminosité moyenne": 127.582,
+  "contraste (écart-type des pixels)": 28.406,
+  "confiance de la boîte la plus sûre": 0.448,
+  "boîtes / image": 1.283
+ }
+]

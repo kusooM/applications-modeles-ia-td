@@ -1,0 +1,24 @@
+[
+ {
+  "détecteur": "écart maximal",
+  "AP test": 0.856,
+  "détectés": 8,
+  "oubliés": 0,
+  "délai médian (s)": 0.0,
+  "fausses alertes": 23,
+  "fausses alertes / h": 31.85,
+  "coût": 23,
+  "oubliés (noms)": ""
+ },
+ {
+  "détecteur": "autoencodeur LSTM",
+  "AP test": 0.84,
+  "détectés": 8,
+  "oubliés": 0,
+  "délai médian (s)": 61.5,
+  "fausses alertes": 4,
+  "fausses alertes / h": 5.54,
+  "coût": 4,
+  "oubliés (noms)": ""
+ }
+]

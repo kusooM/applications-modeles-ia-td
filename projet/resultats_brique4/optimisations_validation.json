@@ -1,0 +1,53 @@
+[
+ {
+  "variante": "YOLOv8n PyTorch, 320 px (référence)",
+  "type image (accuracy)": 0.9833,
+  "rappel": 0.913,
+  "fausses alertes / image": 2.24,
+  "coût": 499,
+  "ms/image, 8 thread(s)": 14.5,
+  "p95, 8 thread(s)": 15.1,
+  "ms/image, 1 thread(s)": 31.4,
+  "p95, 1 thread(s)": 35.9
+ },
+ {
+  "variante": "YOLOv8n TorchScript, 320 px",
+  "type image (accuracy)": 0.9833,
+  "rappel": 0.913,
+  "fausses alertes / image": 2.24,
+  "coût": 499,
+  "ms/image, 8 thread(s)": 16.3,
+  "p95, 8 thread(s)": 16.4,
+  "ms/image, 1 thread(s)": 34.2,
+  "p95, 1 thread(s)": 40.5
+ },
+ {
+  "variante": "YOLOv8n PyTorch, 256 px",
+  "type image (accuracy)": 0.975,
+  "rappel": 0.897,
+  "fausses alertes / image": 1.63,
+  "coût": 466,
+  "ms/image, 8 thread(s)": 13.4,
+  "p95, 8 thread(s)": 14.4,
+  "ms/image, 1 thread(s)": 23.0,
+  "p95, 1 thread(s)": 26.8
+ },
+ {
+  "variante": "YOLOv8n PyTorch, 224 px",
+  "type image (accuracy)": 0.975,
+  "rappel": 0.875,
+  "fausses alertes / image": 1.48,
+  "coût": 508,
+  "ms/image, 8 thread(s)": 11.8,
+  "p95, 8 thread(s)": 12.9,
+  "ms/image, 1 thread(s)": 19.0,
+  "p95, 1 thread(s)": 22.2
+ },
+ {
+  "variante": "référence sans deep learning (écart au fond + SVM)",
+  "ms/image, 8 thread(s)": 29.4,
+  "p95, 8 thread(s)": 34.2,
+  "ms/image, 1 thread(s)": 28.2,
+  "p95, 1 thread(s)": 32.0
+ }
+]
