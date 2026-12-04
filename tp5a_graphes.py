@@ -228,7 +228,11 @@ def _(mo):
     **Votre réponse :** laquelle des deux informations est la plus utile ici, le contenu ou les liens ?
     Reliez-le au pourcentage de citations entre articles du même thème affiché plus haut.
 
-    ...
+    **Les liens** sont plus utiles ici : la propagation d'étiquettes, qui ignore tous les mots, fait **72,9 %**,
+    contre **59,2 %** pour la régression logistique sur les mots. C'est cohérent avec le fait que **81 %** des
+    citations relient deux articles du même thème : le graphe est très *homophile*, donc le thème de ses voisins
+    est un excellent indice du thème d'un article. Les mots, eux, sont 1 433 variables binaires pour seulement
+    140 exemples étiquetés : la régression logistique sur-apprend vite, malgré le peu d'information par article.
     """)
     return
 
@@ -261,8 +265,10 @@ def _(mo):
 def _(torch):
     def normaliser_adjacence(A):
         """A : (N, N) à valeurs 0/1. Renvoie D^(-1/2) (A + I) D^(-1/2), sans modifier A."""
-        # TODO 1
-        raise NotImplementedError("À compléter")
+        A_tilde = A + torch.eye(A.shape[0], dtype=A.dtype)   # nouvelle matrice : A reste intacte
+        d = A_tilde.sum(dim=1)                               # degré de chaque nœud, boucle comprise
+        racine = d.sqrt()
+        return A_tilde / (racine[:, None] * racine[None, :])
     return (normaliser_adjacence,)
 
 
@@ -293,8 +299,7 @@ def _(nn):
 
         def forward(self, x, A_norm):  # x : (N, entree), A_norm : (N, N)
             """Chaque nœud transforme ses caractéristiques, puis agrège celles de ses voisins."""
-            # TODO 2
-            raise NotImplementedError("À compléter")
+            return A_norm @ self.lineaire(x)
     return (CoucheGCN,)
 
 
@@ -474,9 +479,28 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
-    3. ...
+    1. Le GCN fait **81,7 %** en moyenne sur 3 essais (81,5 % à 82,0 %), contre 72,9 % pour la propagation
+       d'étiquettes (+9 points) et 59,2 % pour la régression logistique sur les mots (+22 points). Combiner les
+       deux informations aide : les mots d'un article sont « lissés » par ceux de ses voisins, ce qui réduit le
+       bruit de mots isolés, et les nœuds loin des 140 articles étiquetés profitent quand même de leur contenu.
+       Le MLP, qui n'utilise que les mots, fait 56,6 % : il ne fait pas mieux que la régression logistique.
+    2. Non : GAT fait **81,4 %** (80,9 % à 82,4 %), le même score que le GCN aux variations d'initialisation
+       près, pour un entraînement 1,5 fois plus long (16 s contre 11 s). Sur Cora, 81 % des voisins partagent le
+       thème : la moyenne uniforme du GCN est déjà presque idéale, il n'y a pas de « mauvais voisins » à écarter.
+       L'attention ferait une vraie différence dans un graphe **hétérogène**, où certains voisins sont trompeurs
+       ou peu informatifs : un réseau social avec des liens de tous types, un graphe de transactions où
+       quelques comptes frauduleux se mêlent à des clients normaux, ou des nœuds de très fort degré (le
+       maximum vaut 168 ici) dont la plupart des voisins sont sans rapport.
+    3. Un seul essai par profondeur : 1 couche **68,1 %**, 2 couches **81,5 %**, 4 couches **64,6 %**,
+       8 couches **31,8 %**. Avec 1 couche, chaque nœud ne voit que ses voisins directs, et il n'y a **aucune
+       non-linéarité** : c'est une régression logistique sur des mots moyennés une fois, trop peu pour joindre
+       les nœuds éloignés des 140 étiquetés (le degré moyen n'est que de 3,9). Avec 8 couches, on retrouve les
+       deux pistes : le **sur-lissage** (après 8 passes d'agrégation, les représentations des nœuds d'une même
+       composante deviennent presque identiques, comme dans la démonstration de l'étape 1, et le classifieur
+       ne peut plus les distinguer) et un réseau profond sans connexions résiduelles, avec du dropout à chaque
+       couche et 140 exemples seulement, qui s'entraîne mal (gradients qui s'atténuent). Avant de conclure, il
+       faudrait **plusieurs graines par profondeur** (au moins 3, comme à l'étape 4) pour mesurer la variation,
+       et choisir la profondeur sur la **validation**, pas sur l'accuracy de test affichée ici.
     """)
     return
 
@@ -516,8 +540,14 @@ def _(mo):
 def _(np):
     def recommander(embeddings, noeud, k, deja_lies):
         """Indices des k nœuds les plus similaires à `noeud`, hors lui-même et hors `deja_lies`."""
-        # TODO 3
-        raise NotImplementedError("À compléter")
+        normes = np.linalg.norm(embeddings, axis=1)
+        normes = np.where(normes == 0, 1.0, normes)              # un vecteur nul reste nul
+        unitaires = embeddings / normes[:, None]
+        similarites = unitaires @ unitaires[noeud]               # similarité cosinus avec tous les nœuds
+        similarites[noeud] = -np.inf                             # pas lui-même
+        if len(deja_lies):
+            similarites[np.asarray(deja_lies, dtype=int)] = -np.inf  # ni ses voisins déjà connus
+        return np.argsort(-similarites)[:k]
     return (recommander,)
 
 
@@ -592,7 +622,22 @@ def _(mo):
     3. Transposez à un site de commerce en ligne : que seraient les nœuds, les arêtes, les caractéristiques, et
        qu'est-ce qu'une « citation cachée » ?
 
-    ...
+    1. Mon pronostic était la couche cachée du GCN, puisque c'est le meilleur modèle de l'étape 4 : il était
+       faux. Le gagnant est **les mots propagés deux fois**, $\hat{A}\hat{A}X$ : **52,4 %** des citations
+       cachées retrouvées dans les 20 premières suggestions, contre 39,6 % pour les lignes d'adjacence, 25,2 %
+       pour les mots seuls, 16,8 % pour le GCN entraîné, et 0,7 % au hasard. Il n'a demandé **aucun
+       entraînement** : deux produits matriciels.
+    2. Le GCN a été entraîné à séparer **7 thèmes** avec 140 étiquettes. Sa couche cachée (64 dimensions) ne
+       garde que ce qui sert à cette tâche : « à quel thème appartient cet article », et rend presque
+       identiques tous les articles d'un même thème. Or une citation relie surtout deux articles du même
+       thème (81 %) : pour savoir *lequel* des centaines d'articles du thème est cité, il faut l'information
+       fine (les mots précis, le voisinage local) que l'entraînement a justement effacée. L'embedding est bon
+       pour sa tâche d'origine, pas pour une autre.
+    3. Sur un site de commerce : les **nœuds** sont les clients et les produits ; les **arêtes**, les
+       interactions (achat, ajout au panier, clic, note) ; les **caractéristiques**, la description, la
+       catégorie, le prix, la marque pour un produit et le profil ou l'historique pour un client. Une
+       « citation cachée » est un **achat futur** : on retire les derniers achats connus, on recommande, et
+       on vérifie si les produits effectivement achetés ensuite étaient parmi les 20 suggestions.
     """)
     return
 
@@ -624,11 +669,11 @@ def _(mo):
     mo.md(r"""
     | Rubrique | Classer des articles avec 140 étiquettes | Recommander des citations |
     |---|---|---|
-    | Baselines classiques et leurs scores | ... | ... |
-    | Méthode retenue et pourquoi | ... | ... |
-    | Score obtenu | ... | ... |
-    | Le deep learning est-il justifié ? | ... | ... |
-    | Limite principale pour un graphe industriel (millions de nœuds, nouveaux nœuds chaque jour) | ... | ... |
+    | Baselines classiques et leurs scores | régression logistique sur les mots 59,2 % ; propagation d'étiquettes 72,9 % | voisins communs (lignes d'adjacence) 39,6 % ; mots seuls 25,2 % ; mots propagés deux fois 52,4 % (top 20) |
+    | Méthode retenue et pourquoi | GCN à 2 couches : il combine contenu et liens, aussi bon que GAT (81,4 %) et plus rapide | mots propagés deux fois ($\hat{A}\hat{A}X$) : le meilleur score, sans aucun entraînement ni étiquette |
+    | Score obtenu | 81,7 % d'accuracy test (moyenne de 3 essais, 81,5 % à 82,0 %) | 52,4 % des citations cachées dans les 20 premières suggestions |
+    | Le deep learning est-il justifié ? | oui : +9 points sur la meilleure baseline, pour 11 s d'entraînement sur CPU | non, pas sous cette forme : le GCN entraîné sur les thèmes fait 16,8 % ; il faudrait l'entraîner sur la tâche de recommandation et vérifier qu'il bat la propagation |
+    | Limite principale pour un graphe industriel (millions de nœuds, nouveaux nœuds chaque jour) | le GCN travaille sur la matrice d'adjacence entière (transductif) : il faut passer à un échantillonnage de voisins (GraphSAGE) pour les mini-lots et les nouveaux nœuds | la recherche par similarité sur des millions de nœuds demande un index de plus proches voisins approché ; un nouveau produit sans lien n'a que ses mots (démarrage à froid) |
 
     ### Pour aller plus loin (si vous avez terminé)
 

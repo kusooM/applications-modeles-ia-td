@@ -1,0 +1,27 @@
+{
+ "machine": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel, 8 threads, Windows 11",
+ "YOLOv8n 320 px": {
+  "ms/image, tous les cœurs": 14.5,
+  "p95, tous les cœurs": 14.8,
+  "ms/image, 1 cœur": 30.8,
+  "p95, 1 cœur": 36.8
+ },
+ "YOLOv8n 256 px": {
+  "ms/image, tous les cœurs": 11.6,
+  "p95, tous les cœurs": 12.6,
+  "ms/image, 1 cœur": 21.7,
+  "p95, 1 cœur": 26.2
+ },
+ "YOLOv8n 224 px": {
+  "ms/image, tous les cœurs": 10.3,
+  "p95, tous les cœurs": 10.7,
+  "ms/image, 1 cœur": 17.0,
+  "p95, 1 cœur": 21.9
+ },
+ "référence": {
+  "ms/image, tous les cœurs": 29.1,
+  "p95, tous les cœurs": 36.7,
+  "ms/image, 1 cœur": 27.3,
+  "p95, 1 cœur": 34.9
+ }
+}

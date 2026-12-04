@@ -1,0 +1,286 @@
+{
+ "classe rare": "inclusion",
+ "images rares gardées": [
+  "inclusion_10",
+  "inclusion_101",
+  "inclusion_117",
+  "inclusion_123",
+  "inclusion_159",
+  "inclusion_164",
+  "inclusion_180",
+  "inclusion_181",
+  "inclusion_182",
+  "inclusion_2",
+  "inclusion_249",
+  "inclusion_253",
+  "inclusion_288",
+  "inclusion_69",
+  "inclusion_99"
+ ],
+ "entraînement réduit": {
+  "images": 866,
+  "images contenant le défaut rare": 15,
+  "images retirées": 214
+ },
+ "validation : défauts rares": 65,
+ "test : défauts rares": 354,
+ "réglages (validation)": {
+  "SVM B : C": 10,
+  "SVM C : C": 0.1,
+  "F : seuil rare": 0.05,
+  "F : coût selon le seuil rare": {
+   "0.01": 817,
+   "0.02": 730,
+   "0.03": 708,
+   "0.05": 690,
+   "0.07": 716,
+   "0.1": 733
+  },
+  "H : C, p": [
+   0.01,
+   0.9
+  ],
+  "I : C, p": [
+   0.01,
+   0.9
+  ],
+  "H, I : meilleur coût de validation selon p (C retenu)": {
+   "E, p = 0.3": 733,
+   "E, p = 0.5": 733,
+   "E, p = 0.7": 733,
+   "E, p = 0.9": 733,
+   "G, p = 0.3": 604,
+   "G, p = 0.5": 604,
+   "G, p = 0.7": 604,
+   "G, p = 0.9": 604
+  },
+  "H : images renommées rares (validation, test)": [
+   12,
+   62
+  ]
+ },
+ "validation": {
+  "A. référence, entraînement complet": {
+   "rare : rappel": 0.4,
+   "rare : rappel typé": 0.4,
+   "rare : type image juste": 0.909,
+   "rare : défauts": 65,
+   "autres images nommées rares": 2,
+   "tous types : rappel typé": 0.411,
+   "tous types : type image juste": 0.958,
+   "fausses alertes / image": 0.93,
+   "coût partie 2": 1651
+  },
+  "B. référence, 15 images rares": {
+   "rare : rappel": 0.4,
+   "rare : rappel typé": 0.185,
+   "rare : type image juste": 0.318,
+   "rare : défauts": 65,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.357,
+   "tous types : type image juste": 0.858,
+   "fausses alertes / image": 0.93,
+   "coût partie 2": 1791
+  },
+  "C. référence, 15 images rares, classes pondérées": {
+   "rare : rappel": 0.4,
+   "rare : rappel typé": 0.262,
+   "rare : type image juste": 0.591,
+   "rare : défauts": 65,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.319,
+   "tous types : type image juste": 0.792,
+   "fausses alertes / image": 0.93,
+   "coût partie 2": 1741
+  },
+  "D. YOLOv8n, entraînement complet": {
+   "rare : rappel": 0.923,
+   "rare : rappel typé": 0.923,
+   "rare : type image juste": 0.909,
+   "rare : défauts": 65,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.867,
+   "tous types : type image juste": 0.975,
+   "fausses alertes / image": 1.48,
+   "coût partie 2": 508
+  },
+  "E. YOLOv8n, 15 images rares": {
+   "rare : rappel": 0.6,
+   "rare : rappel typé": 0.6,
+   "rare : type image juste": 0.909,
+   "rare : défauts": 65,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.768,
+   "tous types : type image juste": 0.942,
+   "fausses alertes / image": 1.19,
+   "coût partie 2": 733
+  },
+  "F. E + seuil propre à la classe rare": {
+   "rare : rappel": 0.723,
+   "rare : rappel typé": 0.723,
+   "rare : type image juste": 0.909,
+   "rare : défauts": 65,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.798,
+   "tous types : type image juste": 0.942,
+   "fausses alertes / image": 1.5,
+   "coût partie 2": 690
+  },
+  "G. YOLOv8n, 15 images rares suréchantillonnées": {
+   "rare : rappel": 0.723,
+   "rare : rappel typé": 0.723,
+   "rare : type image juste": 0.955,
+   "rare : défauts": 65,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.81,
+   "tous types : type image juste": 0.975,
+   "fausses alertes / image": 1.12,
+   "coût partie 2": 604
+  },
+  "H. E + classifieur spécialisé": {
+   "rare : rappel": 0.6,
+   "rare : rappel typé": 0.6,
+   "rare : type image juste": 0.909,
+   "rare : défauts": 65,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.768,
+   "tous types : type image juste": 0.942,
+   "fausses alertes / image": 1.19,
+   "coût partie 2": 733
+  },
+  "I. G + classifieur spécialisé": {
+   "rare : rappel": 0.723,
+   "rare : rappel typé": 0.723,
+   "rare : type image juste": 0.955,
+   "rare : défauts": 65,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.81,
+   "tous types : type image juste": 0.975,
+   "fausses alertes / image": 1.12,
+   "coût partie 2": 604
+  }
+ },
+ "solution retenue (validation)": "G. YOLOv8n, 15 images rares suréchantillonnées",
+ "test": {
+  "A. référence, entraînement complet": {
+   "rare : rappel": 0.302,
+   "rare : rappel typé": 0.282,
+   "rare : type image juste": 0.892,
+   "rare : défauts": 354,
+   "autres images nommées rares": 14,
+   "tous types : rappel typé": 0.323,
+   "tous types : type image juste": 0.915,
+   "fausses alertes / image": 1.04,
+   "coût partie 2": 10023
+  },
+  "B. référence, 15 images rares": {
+   "rare : rappel": 0.302,
+   "rare : rappel typé": 0.105,
+   "rare : type image juste": 0.315,
+   "rare : défauts": 354,
+   "autres images nommées rares": 1,
+   "tous types : rappel typé": 0.287,
+   "tous types : type image juste": 0.827,
+   "fausses alertes / image": 1.04,
+   "coût partie 2": 10653
+  },
+  "C. référence, 15 images rares, classes pondérées": {
+   "rare : rappel": 0.302,
+   "rare : rappel typé": 0.229,
+   "rare : type image juste": 0.676,
+   "rare : défauts": 354,
+   "autres images nommées rares": 4,
+   "tous types : rappel typé": 0.259,
+   "tous types : type image juste": 0.765,
+   "fausses alertes / image": 1.04,
+   "coût partie 2": 10213
+  },
+  "D. YOLOv8n, entraînement complet": {
+   "rare : rappel": 0.89,
+   "rare : rappel typé": 0.887,
+   "rare : type image juste": 0.901,
+   "rare : défauts": 354,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.85,
+   "tous types : type image juste": 0.95,
+   "fausses alertes / image": 1.44,
+   "coût partie 2": 2996
+  },
+  "E. YOLOv8n, 15 images rares": {
+   "rare : rappel": 0.647,
+   "rare : rappel typé": 0.636,
+   "rare : type image juste": 0.883,
+   "rare : défauts": 354,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.775,
+   "tous types : type image juste": 0.95,
+   "fausses alertes / image": 1.36,
+   "coût partie 2": 4025
+  },
+  "F. E + seuil propre à la classe rare": {
+   "rare : rappel": 0.718,
+   "rare : rappel typé": 0.706,
+   "rare : type image juste": 0.883,
+   "rare : défauts": 354,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.793,
+   "tous types : type image juste": 0.95,
+   "fausses alertes / image": 1.8,
+   "coût partie 2": 4042
+  },
+  "G. YOLOv8n, 15 images rares suréchantillonnées": {
+   "rare : rappel": 0.678,
+   "rare : rappel typé": 0.667,
+   "rare : type image juste": 0.901,
+   "rare : défauts": 354,
+   "autres images nommées rares": 1,
+   "tous types : rappel typé": 0.773,
+   "tous types : type image juste": 0.933,
+   "fausses alertes / image": 1.18,
+   "coût partie 2": 3957
+  },
+  "H. E + classifieur spécialisé": {
+   "rare : rappel": 0.647,
+   "rare : rappel typé": 0.636,
+   "rare : type image juste": 0.883,
+   "rare : défauts": 354,
+   "autres images nommées rares": 0,
+   "tous types : rappel typé": 0.775,
+   "tous types : type image juste": 0.95,
+   "fausses alertes / image": 1.36,
+   "coût partie 2": 4025
+  },
+  "I. G + classifieur spécialisé": {
+   "rare : rappel": 0.678,
+   "rare : rappel typé": 0.667,
+   "rare : type image juste": 0.901,
+   "rare : défauts": 354,
+   "autres images nommées rares": 1,
+   "tous types : rappel typé": 0.773,
+   "tous types : type image juste": 0.933,
+   "fausses alertes / image": 1.18,
+   "coût partie 2": 3957
+  }
+ },
+ "test : type donné aux images rares": {
+  "E. YOLOv8n, 15 images rares": {
+   "aucune boîte": 1,
+   "inclusion": 98,
+   "patches": 2,
+   "pitted_surface": 2,
+   "rolled-in_scale": 1,
+   "scratches": 7
+  },
+  "G. YOLOv8n, 15 images rares suréchantillonnées": {
+   "aucune boîte": 1,
+   "inclusion": 100,
+   "patches": 2,
+   "pitted_surface": 2,
+   "scratches": 6
+  }
+ },
+ "durée d'entraînement (min)": {
+  "E": 13,
+  "G": 15
+ }
+}

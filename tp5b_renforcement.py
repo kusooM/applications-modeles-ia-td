@@ -240,7 +240,13 @@ def _(mo):
     **Votre réponse :** à partir de quelle valeur de `k` la règle atteint-elle le score maximal ? Qu'a-t-il fallu
     **savoir** sur le problème pour écrire cette règle ? Gardez votre réponse en tête : elle servira à l'étape 7.
 
-    ...
+    Score moyen sur 20 épisodes selon `k` : 44 pour k = 0, puis **500 dès k = 0,05**, et 500 jusqu'à k = 0,65 ;
+    au-delà, le score redescend un peu (491 à 0,70, 462 à 1,00), car la règle réagit alors trop à la vitesse
+    et pas assez à l'angle. Pour l'écrire, il a fallu **savoir trois choses** sur la physique : quelles
+    variables de l'état comptent (l'angle et la vitesse angulaire, pas la position du chariot), dans quel
+    sens pousser (du côté où le mât tombe, pour ramener le pied du mât sous son centre de gravité), et qu'il
+    faut **anticiper** (la vitesse angulaire annonce l'angle des pas suivants). C'est une connaissance
+    d'automaticien, plus un réglage d'un seul paramètre : aucune donnée, aucun entraînement.
     """)
     return
 
@@ -295,8 +301,9 @@ def _(mo):
 def _(np):
     def choisir_action(q_valeurs, epsilon, rng):
         """Politique epsilon-gloutonne. Renvoie le numéro (int) de l'action choisie."""
-        # TODO 1
-        raise NotImplementedError("À compléter")
+        if rng.random() < epsilon:
+            return int(rng.integers(len(q_valeurs)))   # exploration : une action au hasard
+        return int(np.argmax(q_valeurs))               # exploitation : la meilleure action connue
     return (choisir_action,)
 
 
@@ -333,8 +340,8 @@ def _(mo):
 def _(np):
     def mise_a_jour_q(Q, etat, action, recompense, etat_suivant, termine, alpha, gamma):
         """Applique une étape de Q-learning à la table Q (modifiée sur place)."""
-        # TODO 2
-        raise NotImplementedError("À compléter")
+        cible = recompense if termine else recompense + gamma * np.max(Q[etat_suivant])
+        Q[etat][action] += alpha * (cible - Q[etat][action])
     return (mise_a_jour_q,)
 
 
@@ -488,7 +495,25 @@ def _(mo):
     3. Avec ce découpage, la table a 2 304 états. Combien en aurait-elle si l'état comptait 20 nombres découpés
        chacun en 8 intervalles ? Et si l'état était une image ? Concluez sur la limite de l'approche.
 
-    ...
+    1. **Mieux que le hasard, pas que la règle.** La table fait 145 en moyenne (127, 134 et 173 selon
+       l'essai), contre 22 au hasard et 44 pour la règle naïve, sans rien savoir de la physique : elle a
+       appris seule, à partir de la récompense, qu'il fallait pousser du côté où le mât tombe. Mais elle reste
+       loin de la règle avec anticipation (500). Elle n'a visité que 13 % des 2 304 états en 60 000 pas, et
+       le découpage est grossier : dans une même case, des états qui demandent des actions différentes sont
+       confondus.
+       Expérience sur $\gamma$ et $\alpha$ (3 essais chacun) : $\gamma = 0{,}5$ donne 25 à 67 (l'agent ne
+       regarde que 1 ou 2 pas devant lui et ne voit pas venir la chute) ; $\gamma = 0{,}9$ donne 106 à 113 ;
+       $\alpha = 0{,}5$ donne 98 à 185, plus rapide mais plus instable ; $\alpha = 0{,}01$ donne 18 à 32,
+       beaucoup trop lent pour 60 000 pas.
+    2. L'écart est **grand** : de 127 à 173, soit ± 15 % autour de la moyenne, sans rien changer d'autre
+       que les tirages aléatoires (épisodes de départ, exploration). Un seul essai ne suffit donc pas à
+       comparer deux réglages : un écart de 30 points entre deux méthodes pourrait venir de la seule graine.
+    3. 20 nombres découpés en 8 intervalles : $8^{20} \approx 1{,}2 \times 10^{18}$ états, chacun avec 2
+       valeurs : la table ne tient dans aucune mémoire, et on ne visiterait jamais qu'une fraction
+       infime des cases. Pour une image de 84 x 84 pixels en niveaux de gris, il y aurait $256^{7056}$
+       états possibles. **Limite :** une table ne généralise pas d'une case à sa voisine, et le nombre de
+       cases explose avec la dimension de l'état (malédiction de la dimension). Il faut une fonction qui
+       généralise : un réseau de neurones (DQN).
     """)
     return
 
@@ -560,8 +585,7 @@ def _(mo):
 @app.function
 def cibles_dqn(recompenses, q_suivants, termines, gamma):
     """Cibles de régression de DQN, une par transition, sans gradient."""
-    # TODO 3
-    raise NotImplementedError("À compléter")
+    return (recompenses + gamma * (1 - termines) * q_suivants.max(dim=1).values).detach()
 
 
 @app.cell(hide_code=True)
@@ -711,7 +735,24 @@ def _(mo):
     3. Si vous n'aviez lancé qu'un seul essai, qu'auriez-vous conclu ? Que faut-il exiger d'un résultat publié
        en apprentissage par renforcement ?
 
-    ...
+    1. **Non.** Contrairement à une perte supervisée, le score monte et redescend. Essai 1 : 172 à 2 500
+       pas, pic à 327 à 12 500, chute à 139, puis 388 à 25 000 et 500 sur les deux dernières évaluations.
+       Essai 2 : il plafonne entre 95 et 173 pendant tout l'entraînement et finit à 168. Essai 3 : il commence
+       haut (225, 238), retombe vers 110 pendant la moitié de l'entraînement, chute à **33 à 27 500 pas**, puis
+       remonte à 500 à la dernière évaluation. L'agent produit lui-même ses données : une politique qui
+       change modifie les états visités, donc la cible, et une bonne politique peut être « oubliée ».
+    2. Arrêt à 20 000 pas : 142, 140 et 110. Arrêt à 25 000 pas : 388, 155 et 126. La même méthode donne
+       des résultats très différents selon le moment d'arrêt, et le dernier réseau n'est pas forcément le
+       meilleur (essai 3 à 27 500 : 33). On conserve donc le meilleur réseau évalué, comme on garde la
+       meilleure époque en supervisé. Mais ce réseau a été **choisi** sur ses 5 épisodes d'évaluation : son
+       score y est optimiste (le maximum de mesures bruitées). On le remesure sur 10 autres épisodes, comme on
+       sépare validation et test, pour obtenir une estimation honnête.
+    3. Avec le seul essai 1 ou 3 : « DQN résout CartPole (500) ». Avec le seul essai 2 : « DQN plafonne
+       vers 200 et fait moins bien qu'une règle d'une ligne ». Les deux conclusions seraient fausses. Il faut
+       exiger d'un résultat publié **plusieurs graines** (au moins 3 à 5, souvent 10), la **moyenne et la
+       dispersion** (min-max ou intervalle de confiance), la **courbe** et pas seulement le meilleur point,
+       un budget d'interactions identique pour les méthodes comparées, et une évaluation sur des épisodes
+       qui n'ont pas servi à choisir le modèle.
     """)
     return
 
@@ -875,7 +916,25 @@ def _(mo):
     3. Une des lignes du tableau n'a demandé aucune interaction et aucun entraînement. Pourquoi ne s'en
        contente-t-on pas toujours ?
 
-    ...
+    1. **Score final** : règle avec anticipation et PPO (500), puis DQN (403 en gardant le meilleur réseau,
+       386 avec le dernier), table (145), règle naïve (44), hasard (22). **Régularité** : PPO est parfaitement
+       régulier (500 sur les 3 essais) ; la table varie de 127 à 173 ; DQN est le plus irrégulier (de 159
+       à 500 pour le dernier réseau). **Interactions** : les règles n'en demandent aucune ; DQN et PPO en
+       utilisent 30 000, la table 60 000 pour un score bien plus faible. En temps de calcul, la table est la
+       plus rapide (moins de 2 s), puis PPO (une vingtaine de secondes) et DQN (environ 40 s).
+    2. **Non.** Les deux tiennent le mât les 500 pas, mais le DQN laisse le chariot dériver vers la droite :
+       sa position va jusqu'à 1,2 (le bord du rail est à 2,4), et il finit les épisodes à environ 1,1-1,2.
+       PPO reste plus près du centre et tient le mât plus droit (angle moyen 0,005 à 0,008 rad contre 0,012 à
+       0,015 pour DQN), mais il dérive aussi, vers la gauche (jusqu'à −0,9 selon l'épisode). La récompense
+       (+1 par pas où le mât tient) **ne demandait pas** de rester au centre : seule la sortie du rail met
+       fin à l'épisode. L'agent optimise ce qu'on a écrit, pas ce qu'on voulait. Sur des épisodes plus longs,
+       la dérive du DQN finirait par le faire sortir.
+    3. La règle avec anticipation suppose qu'on **connaisse la physique** du système et qu'elle soit simple
+       (4 variables, une relation presque linéaire autour de l'équilibre). Sur un vrai problème, la
+       dynamique est souvent inconnue, non linéaire ou de grande dimension (un robot à 20 articulations, une
+       image en entrée), et écrire la règle à la main est impossible ou demande un modèle physique coûteux.
+       Mais quand une telle règle existe, c'est elle qu'il faut prendre : elle est gratuite, explicable et
+       sûre. Le renforcement ne se justifie que là où on ne sait pas l'écrire.
     """)
     return
 
@@ -968,7 +1027,19 @@ def _(mo):
     (indice : que sait la règle d'une ligne ?). Quel risque prend-on quand on modifie la récompense pour
     guider l'agent ?
 
-    ...
+    La règle d'une ligne (pousser dans le sens de la vitesse) arrive en 101 pas : elle sait que **prendre de
+    l'élan** est utile. On peut transmettre cette connaissance à la récompense, par exemple : récompense
+    $= -1 + c \cdot |\text{vitesse}|$, ou un bonus proportionnel à la hauteur atteinte (l'énergie
+    mécanique, potentielle + cinétique, de la voiture). L'agent est alors récompensé dès qu'il se balance plus
+    fort, bien avant d'atteindre le sommet : le signal n'est plus rare. Une version sans risque de changer
+    l'optimum est le *potential-based shaping* : ajouter $\gamma \Phi(s') - \Phi(s)$, avec $\Phi$ l'énergie
+    mécanique.
+
+    **Le risque** : l'agent optimise la récompense modifiée, pas le but réel. Avec un bonus sur la vitesse,
+    il peut apprendre à osciller indéfiniment au fond de la vallée pour accumuler le bonus, sans jamais
+    monter au sommet (récompense « détournée »). Le terme ajouté doit être petit devant le but, ou de forme
+    potentielle, et il faut toujours **évaluer avec la récompense d'origine** (arriver au sommet, en peu de
+    pas).
     """)
     return
 
@@ -987,13 +1058,13 @@ def _(mo):
     | Rubrique | Votre réponse |
     |---|---|
     | Problème | Maintenir un système en équilibre par une suite de décisions |
-    | Baselines sans apprentissage et leurs scores | ... |
-    | Baseline classique (table) et son score | ... |
-    | Méthode profonde retenue et pourquoi | ... |
-    | Régularité d'un essai à l'autre | ... |
-    | Le deep learning est-il justifié sur CartPole ? | ... |
-    | Dans quelle situation le serait-il clairement ? | ... |
-    | Trois questions à poser avant de proposer du renforcement à un client | ... |
+    | Baselines sans apprentissage et leurs scores | hasard 22 ; règle « pousser du côté où le mât penche » 44 ; règle avec anticipation (k = 0,25) **500**, le maximum |
+    | Baseline classique (table) et son score | Q-learning tabulaire, 2 304 états, 60 000 pas : 145 en moyenne (127 à 173) |
+    | Méthode profonde retenue et pourquoi | PPO (Stable-Baselines3) : 500 sur les 3 essais, une vingtaine de secondes par essai, bibliothèque éprouvée ; DQN est presque deux fois plus long (environ 40 s) et irrégulier (159 à 500) |
+    | Régularité d'un essai à l'autre | PPO : 500, 500, 500 ; DQN : 500, 159 et 500 (meilleur réseau : 500, 208, 500) ; table : 127 à 173 |
+    | Le deep learning est-il justifié sur CartPole ? | **Non** : une règle d'une ligne, connue des automaticiens, fait 500 sans données ni entraînement, et elle est explicable |
+    | Dans quelle situation le serait-il clairement ? | Dynamique inconnue ou trop complexe pour être écrite à la main, état de grande dimension (images, nombreux capteurs), et **un simulateur fidèle** pour faire les millions d'essais sans risque (jeux, robotique simulée, gestion de stock simulée) |
+    | Trois questions à poser avant de proposer du renforcement à un client | 1. Existe-t-il un simulateur fidèle, ou faut-il explorer sur le système réel (coût, sécurité) ? 2. Sait-on écrire une récompense qui dit exactement ce qu'on veut, et arrive-t-elle souvent ? 3. Une règle métier ou une commande classique (PID, optimisation) fait-elle déjà presque aussi bien ? |
 
     ### Bilan de la journée
 

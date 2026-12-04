@@ -1,0 +1,640 @@
+{
+ "données": {
+  "train": {
+   "images": 1080,
+   "défauts": 2488
+  },
+  "val": {
+   "images": 120,
+   "défauts": 263
+  },
+  "test": {
+   "images": 600,
+   "défauts": 1438
+  }
+ },
+ "hypothèse de coût": "un défaut non signalé = 10 fausses alertes",
+ "référence": {
+  "localisation (meilleur F1 de validation)": {
+   "flou": 25,
+   "k": 2.0,
+   "aire": 400,
+   "fermeture": 15
+  },
+  "SVM : C retenu": 10,
+  "SVM : grille (accuracy validation)": [
+   {
+    "C": 0.1,
+    "critère validation": 0.8167
+   },
+   {
+    "C": 1,
+    "critère validation": 0.9333
+   },
+   {
+    "C": 10,
+    "critère validation": 0.9583
+   },
+   {
+    "C": 100,
+    "critère validation": 0.9583
+   }
+  ]
+ },
+ "seuil": {
+  "retenu": 0.1,
+  "courbe validation (320 px)": [
+   {
+    "seuil": 0.05,
+    "rappel": 0.951,
+    "rappel typé": 0.943,
+    "type image juste": 0.983,
+    "défauts": 263,
+    "oubliés": 13,
+    "fausses alertes": 567,
+    "fausses alertes / image": 4.72,
+    "coût": 697,
+    "précision boîtes": 0.306
+   },
+   {
+    "seuil": 0.1,
+    "rappel": 0.913,
+    "rappel typé": 0.905,
+    "type image juste": 0.983,
+    "défauts": 263,
+    "oubliés": 23,
+    "fausses alertes": 269,
+    "fausses alertes / image": 2.24,
+    "coût": 499,
+    "précision boîtes": 0.472
+   },
+   {
+    "seuil": 0.15,
+    "rappel": 0.848,
+    "rappel typé": 0.84,
+    "type image juste": 0.942,
+    "défauts": 263,
+    "oubliés": 40,
+    "fausses alertes": 143,
+    "fausses alertes / image": 1.19,
+    "coût": 543,
+    "précision boîtes": 0.609
+   },
+   {
+    "seuil": 0.2,
+    "rappel": 0.783,
+    "rappel typé": 0.776,
+    "type image juste": 0.908,
+    "défauts": 263,
+    "oubliés": 57,
+    "fausses alertes": 96,
+    "fausses alertes / image": 0.8,
+    "coût": 666,
+    "précision boîtes": 0.682
+   },
+   {
+    "seuil": 0.25,
+    "rappel": 0.734,
+    "rappel typé": 0.73,
+    "type image juste": 0.883,
+    "défauts": 263,
+    "oubliés": 70,
+    "fausses alertes": 72,
+    "fausses alertes / image": 0.6,
+    "coût": 772,
+    "précision boîtes": 0.728
+   },
+   {
+    "seuil": 0.3,
+    "rappel": 0.696,
+    "rappel typé": 0.692,
+    "type image juste": 0.867,
+    "défauts": 263,
+    "oubliés": 80,
+    "fausses alertes": 61,
+    "fausses alertes / image": 0.51,
+    "coût": 861,
+    "précision boîtes": 0.75
+   },
+   {
+    "seuil": 0.35,
+    "rappel": 0.62,
+    "rappel typé": 0.616,
+    "type image juste": 0.8,
+    "défauts": 263,
+    "oubliés": 100,
+    "fausses alertes": 48,
+    "fausses alertes / image": 0.4,
+    "coût": 1048,
+    "précision boîtes": 0.773
+   },
+   {
+    "seuil": 0.4,
+    "rappel": 0.593,
+    "rappel typé": 0.589,
+    "type image juste": 0.742,
+    "défauts": 263,
+    "oubliés": 107,
+    "fausses alertes": 37,
+    "fausses alertes / image": 0.31,
+    "coût": 1107,
+    "précision boîtes": 0.808
+   },
+   {
+    "seuil": 0.45,
+    "rappel": 0.563,
+    "rappel typé": 0.559,
+    "type image juste": 0.742,
+    "défauts": 263,
+    "oubliés": 115,
+    "fausses alertes": 26,
+    "fausses alertes / image": 0.22,
+    "coût": 1176,
+    "précision boîtes": 0.851
+   },
+   {
+    "seuil": 0.5,
+    "rappel": 0.521,
+    "rappel typé": 0.521,
+    "type image juste": 0.733,
+    "défauts": 263,
+    "oubliés": 126,
+    "fausses alertes": 19,
+    "fausses alertes / image": 0.16,
+    "coût": 1279,
+    "précision boîtes": 0.878
+   },
+   {
+    "seuil": 0.55,
+    "rappel": 0.464,
+    "rappel typé": 0.464,
+    "type image juste": 0.7,
+    "défauts": 263,
+    "oubliés": 141,
+    "fausses alertes": 11,
+    "fausses alertes / image": 0.09,
+    "coût": 1421,
+    "précision boîtes": 0.917
+   },
+   {
+    "seuil": 0.6,
+    "rappel": 0.422,
+    "rappel typé": 0.422,
+    "type image juste": 0.642,
+    "défauts": 263,
+    "oubliés": 152,
+    "fausses alertes": 4,
+    "fausses alertes / image": 0.03,
+    "coût": 1524,
+    "précision boîtes": 0.965
+   },
+   {
+    "seuil": 0.65,
+    "rappel": 0.373,
+    "rappel typé": 0.373,
+    "type image juste": 0.608,
+    "défauts": 263,
+    "oubliés": 165,
+    "fausses alertes": 2,
+    "fausses alertes / image": 0.02,
+    "coût": 1652,
+    "précision boîtes": 0.98
+   },
+   {
+    "seuil": 0.7,
+    "rappel": 0.293,
+    "rappel typé": 0.293,
+    "type image juste": 0.525,
+    "défauts": 263,
+    "oubliés": 186,
+    "fausses alertes": 1,
+    "fausses alertes / image": 0.01,
+    "coût": 1861,
+    "précision boîtes": 0.987
+   },
+   {
+    "seuil": 0.75,
+    "rappel": 0.247,
+    "rappel typé": 0.247,
+    "type image juste": 0.442,
+    "défauts": 263,
+    "oubliés": 198,
+    "fausses alertes": 1,
+    "fausses alertes / image": 0.01,
+    "coût": 1981,
+    "précision boîtes": 0.985
+   },
+   {
+    "seuil": 0.8,
+    "rappel": 0.194,
+    "rappel typé": 0.194,
+    "type image juste": 0.358,
+    "défauts": 263,
+    "oubliés": 212,
+    "fausses alertes": 0,
+    "fausses alertes / image": 0.0,
+    "coût": 2120,
+    "précision boîtes": 1.0
+   },
+   {
+    "seuil": 0.85,
+    "rappel": 0.095,
+    "rappel typé": 0.095,
+    "type image juste": 0.192,
+    "défauts": 263,
+    "oubliés": 238,
+    "fausses alertes": 0,
+    "fausses alertes / image": 0.0,
+    "coût": 2380,
+    "précision boîtes": 1.0
+   },
+   {
+    "seuil": 0.9,
+    "rappel": 0.03,
+    "rappel typé": 0.03,
+    "type image juste": 0.067,
+    "défauts": 263,
+    "oubliés": 255,
+    "fausses alertes": 0,
+    "fausses alertes / image": 0.0,
+    "coût": 2550,
+    "précision boîtes": 1.0
+   },
+   {
+    "seuil": 0.95,
+    "rappel": 0.0,
+    "rappel typé": 0.0,
+    "type image juste": 0.0,
+    "défauts": 263,
+    "oubliés": 263,
+    "fausses alertes": 0,
+    "fausses alertes / image": 0.0,
+    "coût": 2630,
+    "précision boîtes": 0.0
+   }
+  ]
+ },
+ "découpage": {
+  "YOLO seul : type image juste (validation)": 0.983,
+  "classifieur EfficientNet-B0 + logistique : type image juste (validation)": 0.975,
+  "C logistique": 0.01
+ },
+ "résolution": {
+  "variantes (validation)": [
+   {
+    "taille": 320,
+    "type image juste": 0.983,
+    "rappel": 0.913,
+    "fausses alertes / image": 2.24,
+    "coût": 499,
+    "ms/image, tous les cœurs": 14.5,
+    "p95, tous les cœurs": 14.8,
+    "ms/image, 1 cœur": 30.8,
+    "p95, 1 cœur": 36.8
+   },
+   {
+    "taille": 256,
+    "type image juste": 0.975,
+    "rappel": 0.897,
+    "fausses alertes / image": 1.63,
+    "coût": 466,
+    "ms/image, tous les cœurs": 11.6,
+    "p95, tous les cœurs": 12.6,
+    "ms/image, 1 cœur": 21.7,
+    "p95, 1 cœur": 26.2
+   },
+   {
+    "taille": 224,
+    "type image juste": 0.975,
+    "rappel": 0.875,
+    "fausses alertes / image": 1.48,
+    "coût": 508,
+    "ms/image, tous les cœurs": 10.3,
+    "p95, tous les cœurs": 10.7,
+    "ms/image, 1 cœur": 17.0,
+    "p95, 1 cœur": 21.9
+   }
+  ],
+  "retenue": 224,
+  "référence sans deep learning (temps)": {
+   "ms/image, tous les cœurs": 29.1,
+   "p95, tous les cœurs": 36.7,
+   "ms/image, 1 cœur": 27.3,
+   "p95, 1 cœur": 34.9
+  },
+  "machine": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel, 8 threads, Windows 11"
+ },
+ "validation": {
+  "référence": {
+   "rappel": 0.414,
+   "rappel typé": 0.411,
+   "type image juste": 0.958,
+   "défauts": 263,
+   "oubliés": 154,
+   "fausses alertes": 111,
+   "fausses alertes / image": 0.93,
+   "coût": 1651,
+   "précision boîtes": 0.495
+  },
+  "système retenu": {
+   "rappel": 0.875,
+   "rappel typé": 0.867,
+   "type image juste": 0.975,
+   "défauts": 263,
+   "oubliés": 33,
+   "fausses alertes": 178,
+   "fausses alertes / image": 1.48,
+   "coût": 508,
+   "précision boîtes": 0.564
+  }
+ },
+ "robustesse (validation)": [
+  {
+   "dégradation": "aucune",
+   "type image juste": 0.975,
+   "rappel": 0.875,
+   "fausses alertes / image": 1.48,
+   "coût": 508
+  },
+  {
+   "dégradation": "flou",
+   "type image juste": 0.65,
+   "rappel": 0.578,
+   "fausses alertes / image": 1.14,
+   "coût": 1247
+  },
+  {
+   "dégradation": "sous-exposition",
+   "type image juste": 0.942,
+   "rappel": 0.844,
+   "fausses alertes / image": 1.28,
+   "coût": 564
+  },
+  {
+   "dégradation": "surexposition",
+   "type image juste": 0.967,
+   "rappel": 0.875,
+   "fausses alertes / image": 1.51,
+   "coût": 511
+  },
+  {
+   "dégradation": "bruit",
+   "type image juste": 0.383,
+   "rappel": 0.297,
+   "fausses alertes / image": 0.63,
+   "coût": 1926
+  }
+ ],
+ "test": {
+  "référence": {
+   "rappel": 0.351,
+   "rappel typé": 0.323,
+   "type image juste": 0.915,
+   "défauts": 1438,
+   "oubliés": 933,
+   "fausses alertes": 623,
+   "fausses alertes / image": 1.04,
+   "coût": 9953,
+   "précision boîtes": 0.448
+  },
+  "système retenu": {
+   "rappel": 0.853,
+   "rappel typé": 0.85,
+   "type image juste": 0.95,
+   "défauts": 1438,
+   "oubliés": 212,
+   "fausses alertes": 866,
+   "fausses alertes / image": 1.44,
+   "coût": 2986,
+   "précision boîtes": 0.586
+  },
+  "pour information : YOLOv8n à 320 px": {
+   "rappel": 0.912,
+   "rappel typé": 0.91,
+   "type image juste": 0.963,
+   "défauts": 1438,
+   "oubliés": 126,
+   "fausses alertes": 1413,
+   "fausses alertes / image": 2.35,
+   "coût": 2673,
+   "précision boîtes": 0.481
+  }
+ },
+ "test par type": [
+  {
+   "type": "crazing",
+   "système retenu": {
+    "rappel": 0.61,
+    "rappel typé": 0.61,
+    "type image juste": 0.9,
+    "défauts": 236,
+    "oubliés": 92,
+    "fausses alertes": 866,
+    "fausses alertes / image": 1.44,
+    "coût": 1786,
+    "images d'autres types nommées rares": 0
+   },
+   "référence": {
+    "rappel": 0.191,
+    "rappel typé": 0.191,
+    "type image juste": 1.0,
+    "défauts": 236,
+    "oubliés": 191,
+    "fausses alertes": 623,
+    "fausses alertes / image": 1.04,
+    "coût": 2533,
+    "images d'autres types nommées rares": 2
+   }
+  },
+  {
+   "type": "inclusion",
+   "système retenu": {
+    "rappel": 0.89,
+    "rappel typé": 0.887,
+    "type image juste": 0.901,
+    "défauts": 354,
+    "oubliés": 39,
+    "fausses alertes": 866,
+    "fausses alertes / image": 1.44,
+    "coût": 1256,
+    "images d'autres types nommées rares": 0
+   },
+   "référence": {
+    "rappel": 0.302,
+    "rappel typé": 0.282,
+    "type image juste": 0.892,
+    "défauts": 354,
+    "oubliés": 247,
+    "fausses alertes": 623,
+    "fausses alertes / image": 1.04,
+    "coût": 3093,
+    "images d'autres types nommées rares": 14
+   }
+  },
+  {
+   "type": "patches",
+   "système retenu": {
+    "rappel": 0.944,
+    "rappel typé": 0.944,
+    "type image juste": 0.927,
+    "défauts": 306,
+    "oubliés": 17,
+    "fausses alertes": 866,
+    "fausses alertes / image": 1.44,
+    "coût": 1036,
+    "images d'autres types nommées rares": 2
+   },
+   "référence": {
+    "rappel": 0.275,
+    "rappel typé": 0.229,
+    "type image juste": 0.836,
+    "défauts": 306,
+    "oubliés": 222,
+    "fausses alertes": 623,
+    "fausses alertes / image": 1.04,
+    "coût": 2843,
+    "images d'autres types nommées rares": 5
+   }
+  },
+  {
+   "type": "pitted_surface",
+   "système retenu": {
+    "rappel": 0.888,
+    "rappel typé": 0.867,
+    "type image juste": 1.0,
+    "défauts": 143,
+    "oubliés": 16,
+    "fausses alertes": 866,
+    "fausses alertes / image": 1.44,
+    "coût": 1026,
+    "images d'autres types nommées rares": 9
+   },
+   "référence": {
+    "rappel": 0.678,
+    "rappel typé": 0.622,
+    "type image juste": 0.92,
+    "défauts": 143,
+    "oubliés": 46,
+    "fausses alertes": 623,
+    "fausses alertes / image": 1.04,
+    "coût": 1083,
+    "images d'autres types nommées rares": 13
+   }
+  },
+  {
+   "type": "rolled-in_scale",
+   "système retenu": {
+    "rappel": 0.806,
+    "rappel typé": 0.806,
+    "type image juste": 0.99,
+    "défauts": 211,
+    "oubliés": 41,
+    "fausses alertes": 866,
+    "fausses alertes / image": 1.44,
+    "coût": 1276,
+    "images d'autres types nommées rares": 0
+   },
+   "référence": {
+    "rappel": 0.237,
+    "rappel typé": 0.237,
+    "type image juste": 1.0,
+    "défauts": 211,
+    "oubliés": 161,
+    "fausses alertes": 623,
+    "fausses alertes / image": 1.04,
+    "coût": 2233,
+    "images d'autres types nommées rares": 0
+   }
+  },
+  {
+   "type": "scratches",
+   "système retenu": {
+    "rappel": 0.963,
+    "rappel typé": 0.963,
+    "type image juste": 1.0,
+    "défauts": 188,
+    "oubliés": 7,
+    "fausses alertes": 866,
+    "fausses alertes / image": 1.44,
+    "coût": 936,
+    "images d'autres types nommées rares": 8
+   },
+   "référence": {
+    "rappel": 0.649,
+    "rappel typé": 0.585,
+    "type image juste": 0.848,
+    "défauts": 188,
+    "oubliés": 66,
+    "fausses alertes": 623,
+    "fausses alertes / image": 1.04,
+    "coût": 1283,
+    "images d'autres types nommées rares": 14
+   }
+  }
+ ],
+ "test : matrice de confusion du type (lignes = vrai type, colonne 6 = aucune boîte)": [
+  [
+   90,
+   0,
+   0,
+   0,
+   0,
+   0,
+   10
+  ],
+  [
+   0,
+   100,
+   2,
+   2,
+   0,
+   7,
+   0
+  ],
+  [
+   0,
+   0,
+   102,
+   7,
+   0,
+   1,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   87,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   99,
+   0,
+   1
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   92,
+   0
+  ]
+ ],
+ "test : mAP@0.5": 0.748,
+ "test : AP@0.5 par type": {
+  "crazing": 0.411,
+  "inclusion": 0.806,
+  "patches": 0.927,
+  "pitted_surface": 0.783,
+  "rolled-in_scale": 0.641,
+  "scratches": 0.918
+ }
+}

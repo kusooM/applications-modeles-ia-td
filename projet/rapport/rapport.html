@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Projet Usine 4.0 - Rapport</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 16mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #222; }
+  h1 { font-size: 17pt; margin: 0 0 2pt 0; }
+  h2 { font-size: 13pt; margin: 14pt 0 4pt 0; border-bottom: 1px solid #ccc; padding-bottom: 2pt; }
+  h3 { font-size: 11pt; margin: 10pt 0 3pt 0; }
+  p { margin: 4pt 0; text-align: justify; }
+  .sous-titre { color: #555; margin-bottom: 8pt; }
+  .encadre { border-left: 4px solid #257de0; background: #f3f7fc; padding: 6pt 10pt; margin: 8pt 0; }
+  table { border-collapse: collapse; margin: 6pt 0; font-size: 9pt; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 2pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  figure { margin: 6pt 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.5pt; color: #555; text-align: left; }
+  .saut { page-break-before: always; }
+  ul { margin: 3pt 0 3pt 16pt; padding: 0; }
+  li { margin: 2pt 0; }
+</style>
+</head>
+<body>
+
+<h1>Inspection des tôles et surveillance des pompes</h1>
+<div class="sous-titre">Projet Usine 4.0 · Application au deep learning, ING3 option IA, CY Tech · Groupe : … · Membres : Salim Oueslati, …<br>
+Rapport destiné à la direction de l'usine</div>
+
+<div class="encadre">
+<p><b>En bref.</b> Nous avons étudié vos deux besoins sur des données publiques proches des vôtres, avec des mesures faites une seule fois sur des données jamais utilisées pour concevoir les systèmes.</p>
+<ul>
+<li><b>Inspection des tôles : déployer sous conditions.</b> Notre système repère <b>85 %</b> des défauts sur 600 photos de test, contre <b>35 %</b> pour une méthode classique bien réglée, et nomme correctement le type du défaut sur <b>95 %</b> des photos. Il traite une photo en moins de 20 ms sur un seul cœur d'un PC de bureau, sans carte graphique. Conditions : commencer en aide aux opérateurs, mesurer d'abord les fausses alertes sur des tôles saines, garantir une image nette et peu bruitée.</li>
+<li><b>Défauts rares :</b> avec 15 photos seulement d'un défaut (nous avons pris l'inclusion), le système ne trouve plus que <b>64 %</b> de ces défauts au lieu de <b>89 %</b>. Nos solutions regagnent peu (67 % pour la meilleure). <b>Déployer sous conditions</b> : utiliser le système comme aide pour ce défaut, et collecter dès le premier jour chaque cas confirmé par les opérateurs pour réentraîner.</li>
+<li><b>Pompes : ne pas déployer en l'état, lancer un essai pilote.</b> Sur 8 essais de test, toutes les anomalies sont signalées, mais avec 10 à 15 fausses alertes, soit environ 14 par heure de fonctionnement normal. Le modèle de deep learning ne fait pas mieux qu'une méthode classique : c'est elle que nous proposons d'essayer.</li>
+</ul>
+</div>
+
+<h2>1. Les deux besoins, les données et nos hypothèses</h2>
+<p><b>Tôles.</b> Aujourd'hui, des opérateurs regardent défiler les tôles et signalent les défauts ; le contrôle est fatigant et irrégulier. Vous nous avez demandé si une caméra et un modèle de vision pouvaient reconnaître le type d'un défaut et le localiser, y compris pour des défauts rares sur la ligne, dont on n'aura que quelques photos. Nous avons utilisé le jeu public <b>NEU-DET</b> : 1 800 photos de 200 × 200 pixels en niveaux de gris, six types de défauts (crazing ou faïençage, inclusion, patches ou taches, pitted surface ou piqûres, rolled-in scale ou calamine incrustée, scratches ou rayures), 300 photos par type, avec la position de chaque défaut dessinée à la main.</p>
+<p><b>Pompes.</b> Vous voulez anticiper les pannes de vos pompes à partir de leurs capteurs. Nous avons utilisé le jeu public <b>SKAB</b> : 34 essais sur un banc de pompe à eau, 8 capteurs (vibrations, courant, pression, températures, tension, débit) mesurés chaque seconde, et dans chaque essai une vraie anomalie provoquée (fermeture de vanne, etc.) et repérée.</p>
+<p><b>Nos hypothèses de coût, à valider avec vous.</b> Un système d'alerte se règle toujours entre deux erreurs : manquer un défaut, ou déranger pour rien. Le bon réglage dépend de ce que coûte chacune. Nous avons fixé :</p>
+<table>
+<tr><th>Besoin</th><th>Défaut ou panne manqué</th><th>Fausse alerte</th><th>Rapport retenu</th></tr>
+<tr><td>Tôles</td><td>Tôle défectueuse livrée, réclamation du client</td><td>Quelques secondes de vérification par l'opérateur</td><td>1 défaut manqué = 10 fausses alertes</td></tr>
+<tr><td>Défauts rares (inclusion)</td><td>Inclusion manquée <i>ou mal nommée</i> : elle appelle une action propre (isoler la bobine, prévenir l'aciérie)</td><td>idem</td><td>1 inclusion manquée ou mal nommée = 10 fausses alertes</td></tr>
+<tr><td>Pompes</td><td>Panne non anticipée : arrêt et réparation, environ 10 000 €</td><td>Déplacement d'un technicien, environ 200 €</td><td>1 panne manquée = 50 fausses alertes</td></tr>
+</table>
+<p>Tous les seuils d'alerte de ce rapport découlent de ces rapports. S'ils sont faux, les seuils changent mais la méthode reste la même : il suffit de relancer le calcul avec vos chiffres.</p>
+
+<h2>2. Notre démarche : des mesures dignes de confiance</h2>
+<ul>
+<li><b>Trois lots de données séparés.</b> Pour chaque type de défaut, 100 photos ont été mises de côté pour l'examen final (le <i>test</i>, 600 photos), 20 pour les réglages (la <i>validation</i>, 120 photos) et le reste (1 080 photos) pour l'apprentissage. Le même découpage sert à toutes les méthodes. Pour les pompes, les essais entiers sont répartis (17 pour l'apprentissage, 9 pour la validation, 8 pour le test), car deux secondes voisines d'un même essai se ressemblent trop pour être séparées.</li>
+<li><b>Le test ne sert qu'une fois.</b> Tous les choix (méthode, seuil, résolution des images, solution pour les défauts rares) ont été faits sur la validation, par des règles écrites avant la mesure. Le test n'est lu qu'à la toute fin.</li>
+<li><b>Une référence sérieuse sans deep learning</b>, réglée avec le même soin sur la même validation, pour chaque partie. Le deep learning n'est retenu que s'il fait mieux qu'elle.</li>
+<li><b>Des résultats type par type</b> et essai par essai, car un bon score global peut cacher un type de défaut jamais reconnu.</li>
+<li><b>Le travail se relance</b> : une commande refait toute l'étude, des données jusqu'aux résultats du test, en 2,3 minutes sur un PC de bureau (README du dépôt).</li>
+</ul>
+
+<h2>3. Inspection des tôles</h2>
+<h3>3.1 Les solutions comparées</h3>
+<p><b>Référence classique.</b> Pour localiser, on compare chaque point de la photo à l'aspect moyen de la tôle autour de lui et l'on encadre les zones qui s'en écartent ; 320 réglages ont été essayés sur la validation. Pour nommer le type, un classifieur SVM sur des descripteurs de texture et de contours (HOG, LBP) atteint 95,8 % sur la validation.</p>
+<p><b>Deep learning.</b> Un détecteur d'objets léger (<b>YOLOv8n</b>, pré-entraîné sur des photos courantes) adapté à nos photos en 18 minutes sur un PC ordinaire. Il encadre chaque défaut et lui donne un type avec un score de confiance. Nous gardons les cadres dont la confiance dépasse <b>0,10</b> : c'est le seuil qui minimise le coût sur la validation (10 × défauts manqués + fausses alertes ; à 0,05, il y a 4,7 fausses alertes par photo, à 0,20 on manque 22 % des défauts).</p>
+<p><b>Un ou deux modèles ?</b> Nous avons comparé sur la validation le type donné par le détecteur (98,3 % de photos justes) à celui d'un classifieur séparé construit sur un réseau pré-entraîné (97,5 %). Le classifieur n'apporte rien : le système est <b>un seul modèle</b>, plus simple à maintenir et plus rapide.</p>
+<p><b>Résolution des images.</b> Réduire les photos accélère le calcul. Règle fixée à l'avance : garder la résolution la plus rapide dont le coût de validation n'augmente pas de plus de 5 %. Elle retient <b>224 pixels</b> (coût de validation +1,8 %, 17 ms par photo sur un cœur au lieu de 31 ms).</p>
+
+<h3>3.2 Résultats sur les 600 photos de test</h3>
+<table>
+<tr><th>Mesure sur le test (600 photos, 1 438 défauts)</th><th class="n">Méthode classique</th><th class="n">Système retenu</th></tr>
+<tr><td>Défauts trouvés (rappel)</td><td class="n">35,1 %</td><td class="n"><b>85,3 %</b></td></tr>
+<tr><td>Défauts trouvés avec le bon type</td><td class="n">32,3 %</td><td class="n"><b>85,0 %</b></td></tr>
+<tr><td>Type de la photo correct</td><td class="n">91,5 %</td><td class="n"><b>95,0 %</b></td></tr>
+<tr><td>Fausses alertes par photo</td><td class="n">1,04</td><td class="n">1,44</td></tr>
+<tr><td>Coût (10 × défauts manqués + fausses alertes)</td><td class="n">9 953</td><td class="n"><b>2 986</b></td></tr>
+<tr><td>Temps par photo, un cœur de processeur (95 % des photos en moins de)</td><td class="n">27 ms (35 ms)</td><td class="n">17 ms (22 ms)</td></tr>
+</table>
+<p>Le deep learning apporte un gain net : le système trouve <b>2,4 fois plus de défauts</b> et son coût est <b>3,3 fois plus faible</b>, pour un temps de traitement plus court. La méthode classique a un peu moins de fausses alertes, mais seulement parce qu'elle trouve peu de choses : elle laisse passer deux défauts sur trois. Sur le seul type de la photo, l'écart est faible (95,0 % contre 91,5 %) : c'est la <b>localisation</b> qui fait la différence. Un défaut est compté « trouvé » si un cadre le recouvre suffisamment (au moins 30 % de recouvrement, le critère usuel étant 50 %) : les bords des défauts diffus sont flous, et un critère plus strict compterait comme manqués des défauts signalés au bon endroit.</p>
+<p><b>La réduction de résolution a coûté plus que prévu.</b> À 320 pixels, le même modèle aurait trouvé 91,2 % des défauts sur le test (coût 2 673, mais 2,35 fausses alertes par photo). La validation (120 photos) avait sous-estimé cette perte. Nous ne changeons pas le choix après coup, ce serait régler sur le test ; mais comme la cadence est tenue largement à 320 pixels, nous conseillons de garder cette résolution si le PC le permet.</p>
+<figure><img src="../resultats/figures/fig1_rappel_par_type_test.png" style="width:85%"><figcaption>Figure 1 : défauts trouvés type par type sur le test.</figcaption></figure>
+
+<h3>3.3 Où le système se trompe</h3>
+<p>Quatre types sur six sont trouvés à près de 90 % ou plus (patches 94 %, scratches 96 %, inclusion 89 %, pitted surface 89 %). Deux types posent problème : le <b>crazing</b> (61 % trouvés, 92 défauts manqués sur 236 ; 10 photos sur 100 sans aucun cadre) et le <b>rolled-in scale</b> (81 %). Ce sont des textures diffuses, sans contour net, que les annotateurs découpent eux-mêmes de façon assez arbitraire (figure 2) : une partie des « défauts manqués » est en réalité signalée, mais découpée autrement. Le type de la photo est juste à 90 % pour crazing et inclusion, 93 % pour patches, 99 à 100 % pour les trois autres. Si votre ligne produit beaucoup de faïençage, c'est sur ce défaut qu'il faudra concentrer l'effort (plus de photos annotées, consignes d'annotation précises).</p>
+<figure><img src="../resultats/figures/fig2_exemples_test.png"><figcaption>Figure 2 : une photo de test par type. En vert, les défauts dessinés par les annotateurs ; en rouge, les cadres proposés par le système.</figcaption></figure>
+<p><b>Robustesse.</b> Sur la validation, nous avons dégradé les photos sans rien réentraîner (figure 3). Le système résiste aux changements d'éclairage (sous-exposition : 84 % des défauts trouvés au lieu de 88 %), mais <b>pas au flou ni au bruit</b> : avec un flou léger, il ne trouve plus que 58 % des défauts et ne nomme bien que 65 % des photos ; avec un bruit modéré, 30 % et 38 %. Les photos de NEU-DET ont été prises dans des conditions stables. Il faudra soit garantir la qualité d'image (optique, éclairage, nettoyage régulier de la caméra), soit réentraîner avec des images dégradées.</p>
+<figure><img src="../resultats/figures/fig3_robustesse_validation.png" style="width:75%"><figcaption>Figure 3 : défauts trouvés et type juste sur la validation, selon la dégradation de l'image.</figcaption></figure>
+<p><b>La cadence est tenue largement.</b> Mesuré photo par photo comme sur la ligne (lecture, calcul, sélection des cadres) sur un PC de bureau (Intel Core i5-12400F, sans carte graphique), le système prend 10 ms par photo avec tous les cœurs et 17 ms sur un seul (95 % des photos en moins de 22 ms) : près de 50 fois moins que la seconde disponible. Un PC de bureau suffit, et il pourrait servir plusieurs caméras.</p>
+
+<h2>4. Les défauts rares</h2>
+<p><b>La question.</b> Certains défauts n'apparaîtront que quelques fois par an sur votre ligne. Pour le simuler, nous avons choisi l'<b>inclusion</b> (particule étrangère prise dans le métal) : c'est un défaut qui appelle une action propre (isoler la bobine, prévenir l'aciérie), donc qu'il faut à la fois trouver <i>et</i> nommer. Nous n'en avons gardé que <b>15 photos</b> dans l'apprentissage, au lieu de 180, pour toutes les méthodes. Des inclusions apparaissent aussi sur 49 photos rangées sous d'autres types (rayures, taches) : ces photos ont été retirées aussi, sinon le système aurait vu bien plus de 15 exemples. La validation et le test gardent toutes leurs inclusions (65 et 354 défauts), pour mesurer honnêtement ce que vaut le système sur ce défaut.</p>
+<p><b>Les solutions essayées</b>, toutes réglées sur la validation avec la règle de coût du tableau du § 1, au même point de fonctionnement que le système des tôles :</p>
+<ul>
+<li><b>F. Un seuil plus bas pour le défaut rare</b> : le système, moins sûr de lui sur ce type, signale ses inclusions dès une confiance de 0,05 au lieu de 0,10. Aucun réentraînement.</li>
+<li><b>G. Le rééquilibrage</b> : chacune des 15 photos est présentée 12 fois à l'apprentissage, chaque fois transformée différemment (assemblage de plusieurs photos, retournement, changement d'échelle et de luminosité), pour que l'inclusion pèse autant que les autres types. Un réentraînement de 15 minutes.</li>
+<li><b>H et I. Un classifieur spécialisé</b>, construit sur un réseau pré-entraîné sur des millions de photos courantes, qui renomme « inclusion » les cadres d'une photo dont il est sûr qu'elle en contient.</li>
+<li>Côté classique, le même classifieur SVM avec les classes pondérées (C).</li>
+</ul>
+<table>
+<tr><th>Mesure sur le test (354 inclusions)</th><th class="n">Inclusions trouvées et bien nommées</th><th class="n">Photos d'inclusion bien nommées</th><th class="n">Fausses alertes par photo</th><th class="n">Coût</th></tr>
+<tr><td>A. Méthode classique, apprentissage complet</td><td class="n">28,2 %</td><td class="n">89,2 %</td><td class="n">1,04</td><td class="n">10 023</td></tr>
+<tr><td>B. Méthode classique, 15 photos</td><td class="n">10,5 %</td><td class="n">31,5 %</td><td class="n">1,04</td><td class="n">10 653</td></tr>
+<tr><td>C. Méthode classique, 15 photos, classes pondérées</td><td class="n">22,9 %</td><td class="n">67,6 %</td><td class="n">1,04</td><td class="n">10 213</td></tr>
+<tr><td>D. Système des tôles, apprentissage complet (180 photos)</td><td class="n">88,7 %</td><td class="n">90,1 %</td><td class="n">1,44</td><td class="n">2 996</td></tr>
+<tr><td>E. Même système, 15 photos</td><td class="n">63,6 %</td><td class="n">88,3 %</td><td class="n">1,36</td><td class="n">4 025</td></tr>
+<tr><td>F. E + seuil plus bas pour l'inclusion</td><td class="n">70,6 %</td><td class="n">88,3 %</td><td class="n">1,80</td><td class="n">4 042</td></tr>
+<tr><td><b>G. Rééquilibrage (retenu sur la validation)</b></td><td class="n"><b>66,7 %</b></td><td class="n">90,1 %</td><td class="n">1,18</td><td class="n"><b>3 957</b></td></tr>
+<tr><td>H, I. E ou G + classifieur spécialisé</td><td class="n" colspan="4">identiques à E et G</td></tr>
+</table>
+<p style="font-size:8.5pt;color:#555">Coût = 10 × (inclusions manquées ou mal nommées + autres défauts manqués) + fausses alertes, sur les 600 photos de test.</p>
+<figure><img src="../resultats/figures/fig4_defauts_rares.png" style="width:80%"><figcaption>Figure 4 : inclusions trouvées et bien nommées, pour chaque système (lettres du tableau), sur la validation et sur le test.</figcaption></figure>
+<p><b>Ce que l'on perd.</b> Avec 15 photos au lieu de 180, le système ne trouve plus que <b>64 %</b> des inclusions au lieu de 89 % : une inclusion sur trois passe. La perte porte sur la <b>localisation</b> : quand le système trouve une inclusion, il la nomme presque toujours bien, et le type des photos d'inclusion reste juste à 88 %. La méthode classique s'effondre davantage : elle ne nomme plus que 32 % des photos d'inclusion (89 % avec toutes les photos), et elle ne trouvait déjà que 28 % des inclusions avec l'apprentissage complet. Même réduit à 15 photos, le deep learning reste plus de deux fois meilleur que la méthode classique avec 180.</p>
+<p><b>Ce que nos solutions font regagner : peu.</b> Sur la validation, le rééquilibrage (G) et le seuil abaissé (F) remontent tous deux de 60 % à 72 % ; le rééquilibrage, qui ajoute moins de fausses alertes, a le coût le plus faible et a été retenu. Sur le test, il ne regagne que <b>3 points</b> (66,7 %), avec moins de fausses alertes que sans lui (1,18 par photo au lieu de 1,36). Le seuil abaissé aurait regagné 7 points sur le test, mais au prix de 0,44 fausse alerte de plus par photo : son coût n'est pas meilleur. Le classifieur spécialisé n'apporte rien : les photos qu'il reconnaît comme inclusions sont celles que le détecteur nommait déjà correctement. Avec 65 inclusions seulement en validation, l'écart entre ces solutions n'est pas certain ; ce qui est sûr, c'est qu'<b>aucune ne remplace des photos supplémentaires</b> : il reste 22 points entre la meilleure solution et le système entraîné avec 180 photos.</p>
+
+<h2>5. Maintenance des pompes</h2>
+<h3>5.1 Ce qui sert de « normal »</h3>
+<p>Un détecteur d'anomalies apprend ce qu'est un fonctionnement normal, puis alerte quand la pompe s'en écarte. Deux définitions du normal ont été comparées sur la validation, sur les mêmes secondes : (1) les statistiques des capteurs calculées sur les essais d'apprentissage, puis appliquées telles quelles à toute nouvelle pompe ; (2) chaque pompe calibrée sur ses 400 premières secondes, supposées normales, comme on le ferait à la mise en service. La seconde sépare mieux, seconde par seconde, le normal de l'anormal (précision moyenne de 0,73 à 0,88 sur la validation, contre 0,64 à 0,82), mais elle échoue quand la pompe est déjà anormale à sa mise en service : trois des cinq méthodes manquent alors une anomalie de validation (dans l'essai other/1, l'anomalie commence dès 104 s, pendant la calibration). Ramenée au coût, <b>la première définition l'emporte pour chacune des cinq méthodes</b> (par exemple 8 contre 32 pour l'Isolation Forest) : c'est elle qui est retenue.</p>
+<h3>5.2 Les solutions comparées</h3>
+<p>Trois méthodes classiques (le plus grand écart d'un capteur à la normale ; une analyse en composantes principales ; une Isolation Forest, ensemble d'arbres qui isolent les situations atypiques) et deux réseaux de neurones (autoencodeurs convolutif et LSTM, qui apprennent à reproduire le fonctionnement normal et alertent quand ils n'y arrivent plus), toutes réglées sur la validation (33 réglages par définition du normal, 66 en tout). Une alerte n'est levée que si le score dépasse le seuil pendant plusieurs secondes de suite ; le seuil et cette durée sont choisis pour minimiser le coût (50 × pannes manquées + fausses alertes) sur la validation. Avec cette définition, toutes les méthodes détectent les 9 anomalies de validation ; la meilleure référence (Isolation Forest, 8 fausses alertes) fait mieux que le meilleur réseau (autoencodeur convolutif, 17 fausses alertes).</p>
+<h3>5.3 Résultats sur les 8 essais de test</h3>
+<table>
+<tr><th>Mesure sur le test (8 essais, une anomalie chacun)</th><th class="n">Isolation Forest (référence)</th><th class="n">Autoencodeur convolutif</th></tr>
+<tr><td>Anomalies détectées</td><td class="n">8 sur 8</td><td class="n">8 sur 8</td></tr>
+<tr><td>Fausses alertes (par heure de fonctionnement normal)</td><td class="n"><b>10 (13,9 / h)</b></td><td class="n">15 (20,8 / h)</td></tr>
+<tr><td>Délai médian avant la première alerte</td><td class="n">77 s</td><td class="n">56 s</td></tr>
+<tr><td>Coût (50 × pannes manquées + fausses alertes)</td><td class="n"><b>10</b></td><td class="n">15</td></tr>
+</table>
+<table>
+<tr><th>Essai de test</th><th class="n">Durée de l'anomalie</th><th class="n">Délai (référence)</th><th class="n">Fausses alertes (référence)</th><th class="n">Délai (réseau)</th><th class="n">Fausses alertes (réseau)</th></tr>
+<tr><td>valve1/3</td><td class="n">404 s</td><td class="n">82 s</td><td class="n">0</td><td class="n">49 s</td><td class="n">1</td></tr>
+<tr><td>valve1/7</td><td class="n">405 s</td><td class="n">98 s</td><td class="n">0</td><td class="n">298 s</td><td class="n">1</td></tr>
+<tr><td>valve1/11</td><td class="n">399 s</td><td class="n">83 s</td><td class="n">0</td><td class="n">89 s</td><td class="n">0</td></tr>
+<tr><td>valve1/15</td><td class="n">404 s</td><td class="n">70 s</td><td class="n">0</td><td class="n">133 s</td><td class="n">0</td></tr>
+<tr><td>valve2/3</td><td class="n">395 s</td><td class="n">72 s</td><td class="n">0</td><td class="n">63 s</td><td class="n">3</td></tr>
+<tr><td>other/3</td><td class="n">395 s</td><td class="n">0 s</td><td class="n">1</td><td class="n">0 s</td><td class="n">4</td></tr>
+<tr><td>other/7</td><td class="n">403 s</td><td class="n">140 s</td><td class="n">4</td><td class="n">0 s</td><td class="n">3</td></tr>
+<tr><td>other/11</td><td class="n">309 s</td><td class="n">11 s</td><td class="n">5</td><td class="n">0 s</td><td class="n">3</td></tr>
+</table>
+<p><b>Analyse.</b> Les deux méthodes ne manquent aucune anomalie. La référence est plus sobre : sur les essais « vanne » (valve1, valve2), elle ne lève aucune fausse alerte et prévient en 70 à 98 s, alors que les anomalies durent environ 400 s. Ses fausses alertes viennent toutes des essais « other », dont le fonctionnement normal est plus agité. Le réseau prévient parfois plus tôt (délai médian 56 s), mais une fois après près de 5 minutes (valve1/7), et il dérange une fois et demie plus souvent. Un délai de 0 s signifie que l'alerte était déjà levée au début de l'anomalie : c'est utile, mais cela traduit aussi un score souvent proche du seuil (figure 5). Sur la validation, ce sont le <b>débit</b> (erreur de reconstruction 51 fois plus forte qu'en fonctionnement normal), les <b>vibrations</b> (18 et 23 fois) et la température du thermocouple (17 fois) qui s'écartent le plus de la normale pendant les anomalies, contre 1 à 2,4 fois pour le courant, la pression, la tension et la température : c'est l'information à donner au technicien avec l'alerte.</p>
+<figure><img src="../resultats/figures/fig5_pompes_test.png" style="width:85%"><figcaption>Figure 5 : score de l'autoencodeur sur quatre essais de test (échelle logarithmique). En orange, l'anomalie ; en pointillés, le seuil. Les 400 premières secondes ne sont pas évaluées.</figcaption></figure>
+<p><b>Limites.</b> Un banc d'essai et non vos pompes, des anomalies provoquées, une par essai, et 8 essais de test : les taux de fausses alertes reposent sur environ 43 minutes de fonctionnement normal. Une seule panne manquée de plus changerait le classement. Avec 14 fausses alertes par heure, un technicien serait dérangé en permanence : c'est inexploitable tel quel.</p>
+
+<h2>6. Nos recommandations</h2>
+<table>
+<tr><th>Besoin</th><th>Recommandation</th><th>Pourquoi, et à quelles conditions</th></tr>
+<tr><td>Inspection des tôles</td><td><b>Déployer sous conditions</b></td><td>Coût 3,3 fois plus faible que la méthode classique, cadence tenue sur un PC de bureau. Conditions : (1) commencer en <b>aide à l'opérateur</b>, qui confirme les alertes, et non en tri automatique ; (2) mesurer d'abord les fausses alertes sur des <b>tôles saines</b> : NEU-DET ne contient que des tôles défectueuses, ce chiffre est inconnu ; (3) garantir une <b>image nette</b> (le système perd la moitié de ses détections sur une image floue ou bruitée) ; (4) valider avec vous le rapport de coût de 10 pour 1 ; (5) surveiller en service la luminosité, le contraste et la confiance moyenne des cadres, et faire vérifier chaque jour un échantillon de tôles sans alerte.</td></tr>
+<tr><td>Défauts rares</td><td><b>Déployer sous conditions, avec collecte de photos</b></td><td>Avec 15 photos, le système trouve deux défauts rares sur trois (contre 9 sur 10 avec 180 photos), soit plus du double de la méthode classique ; nos solutions (rééquilibrage, seuil abaissé) ne regagnent que 3 à 7 points. Conditions : (1) le défaut rare ne doit <b>jamais être un tri automatique</b> : un opérateur vérifie toute tôle signalée, et un contrôle visuel renforcé reste en place pour ce défaut ; (2) <b>photographier et annoter chaque défaut rare confirmé</b>, y compris ceux que le système a manqués, et réentraîner dès que l'on dispose de quelques dizaines de cas ; (3) mesurer de nouveau sur un jeu de test figé avant chaque mise à jour.</td></tr>
+<tr><td>Maintenance des pompes</td><td><b>Ne pas déployer en l'état ; essai pilote</b></td><td>Toutes les anomalies de test sont signalées, avec une à deux minutes d'avance, mais au prix de 14 fausses alertes par heure, et sur trop peu d'essais pour conclure. Le deep learning ne fait pas mieux que la méthode classique, plus simple : c'est elle qu'il faut essayer. Pilote proposé : plusieurs semaines sur quelques pompes, en parallèle de la maintenance actuelle, sans décision automatique, avec les interventions réelles comme vérité, pour réapprendre le « normal » de vos pompes et régler le seuil sur vos coûts.</td></tr>
+</table>
+
+<p style="margin-top:14pt; font-size:9pt; color:#555;"><b>Usage des outils d'IA.</b> Nous avons utilisé un assistant d'IA (Claude, d'Anthropic) pour écrire une grande partie du code du pipeline et une première version de ce rapport, à partir de nos notebooks de TD et de nos briques de projet ; tous les chiffres viennent de l'exécution du pipeline du dépôt.</p>
+
+</body>
+</html>

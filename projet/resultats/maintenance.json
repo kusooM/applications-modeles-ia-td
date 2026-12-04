@@ -1,0 +1,399 @@
+{
+ "découpage": {
+  "train": [
+   "valve1/0",
+   "valve1/2",
+   "valve1/4",
+   "valve1/6",
+   "valve1/8",
+   "valve1/10",
+   "valve1/12",
+   "valve1/14",
+   "valve2/0",
+   "valve2/2",
+   "other/0",
+   "other/2",
+   "other/4",
+   "other/6",
+   "other/8",
+   "other/10",
+   "other/12"
+  ],
+  "val": [
+   "valve1/1",
+   "valve1/5",
+   "valve1/9",
+   "valve1/13",
+   "valve2/1",
+   "other/1",
+   "other/5",
+   "other/9",
+   "other/13"
+  ],
+  "test": [
+   "valve1/3",
+   "valve1/7",
+   "valve1/11",
+   "valve1/15",
+   "valve2/3",
+   "other/3",
+   "other/7",
+   "other/11"
+  ]
+ },
+ "hypothèse de coût": "une panne non anticipée = 50 fausses alertes (10 000 euros contre 200 euros)",
+ "validation": [
+  {
+   "protocole": "entraînement",
+   "méthode": "écart maximal",
+   "réglage": {
+    "T": 16
+   },
+   "AP validation": 0.6502,
+   "deep learning": false,
+   "seuil": 2.4676437377929688,
+   "persistance (s)": 20,
+   "détectées": 9,
+   "oubliées": 0,
+   "délai médian (s)": 59.0,
+   "fausses alertes": 15,
+   "fausses alertes / h": 18.67,
+   "coût": 15
+  },
+  {
+   "protocole": "entraînement",
+   "méthode": "ACP",
+   "réglage": {
+    "T": 16,
+    "variance": 0.9
+   },
+   "AP validation": 0.6422,
+   "deep learning": false,
+   "seuil": 0.14484175772043928,
+   "persistance (s)": 5,
+   "détectées": 9,
+   "oubliées": 0,
+   "délai médian (s)": 82.0,
+   "fausses alertes": 12,
+   "fausses alertes / h": 14.94,
+   "coût": 12
+  },
+  {
+   "protocole": "entraînement",
+   "méthode": "Isolation Forest",
+   "réglage": {
+    "T": 16,
+    "arbres": 300,
+    "échantillons": 1.0
+   },
+   "AP validation": 0.818,
+   "deep learning": false,
+   "seuil": 0.45074845801895075,
+   "persistance (s)": 20,
+   "détectées": 9,
+   "oubliées": 0,
+   "délai médian (s)": 15.0,
+   "fausses alertes": 8,
+   "fausses alertes / h": 9.96,
+   "coût": 8
+  },
+  {
+   "protocole": "entraînement",
+   "méthode": "autoencodeur convolutif",
+   "réglage": {
+    "T": 32
+   },
+   "AP validation": 0.6811,
+   "deep learning": true,
+   "seuil": 0.03332140743867237,
+   "persistance (s)": 5,
+   "détectées": 9,
+   "oubliées": 0,
+   "délai médian (s)": 22.0,
+   "fausses alertes": 17,
+   "fausses alertes / h": 21.16,
+   "coût": 17
+  },
+  {
+   "protocole": "entraînement",
+   "méthode": "autoencodeur LSTM",
+   "réglage": {
+    "T": 16
+   },
+   "AP validation": 0.6353,
+   "deep learning": true,
+   "seuil": 0.28261140159506304,
+   "persistance (s)": 10,
+   "détectées": 9,
+   "oubliées": 0,
+   "délai médian (s)": 78.0,
+   "fausses alertes": 21,
+   "fausses alertes / h": 26.14,
+   "coût": 21
+  },
+  {
+   "protocole": "démarrage",
+   "méthode": "écart maximal",
+   "réglage": {
+    "T": 16
+   },
+   "AP validation": 0.8705,
+   "deep learning": false,
+   "seuil": 2.8081419467926025,
+   "persistance (s)": 10,
+   "détectées": 9,
+   "oubliées": 0,
+   "délai médian (s)": 0.0,
+   "fausses alertes": 29,
+   "fausses alertes / h": 36.1,
+   "coût": 29
+  },
+  {
+   "protocole": "démarrage",
+   "méthode": "ACP",
+   "réglage": {
+    "T": 32,
+    "variance": 0.8
+   },
+   "AP validation": 0.7294,
+   "deep learning": false,
+   "seuil": 0.6018611290370999,
+   "persistance (s)": 20,
+   "détectées": 8,
+   "oubliées": 1,
+   "délai médian (s)": 63.5,
+   "fausses alertes": 17,
+   "fausses alertes / h": 21.16,
+   "coût": 67
+  },
+  {
+   "protocole": "démarrage",
+   "méthode": "Isolation Forest",
+   "réglage": {
+    "T": 16,
+    "arbres": 300,
+    "échantillons": 1.0
+   },
+   "AP validation": 0.8783,
+   "deep learning": false,
+   "seuil": 0.38265773054124047,
+   "persistance (s)": 10,
+   "détectées": 9,
+   "oubliées": 0,
+   "délai médian (s)": 13.0,
+   "fausses alertes": 32,
+   "fausses alertes / h": 39.83,
+   "coût": 32
+  },
+  {
+   "protocole": "démarrage",
+   "méthode": "autoencodeur convolutif",
+   "réglage": {
+    "T": 64
+   },
+   "AP validation": 0.8736,
+   "deep learning": true,
+   "seuil": 0.6423971335420656,
+   "persistance (s)": 5,
+   "détectées": 8,
+   "oubliées": 1,
+   "délai médian (s)": 61.0,
+   "fausses alertes": 7,
+   "fausses alertes / h": 8.71,
+   "coût": 57
+  },
+  {
+   "protocole": "démarrage",
+   "méthode": "autoencodeur LSTM",
+   "réglage": {
+    "T": 32
+   },
+   "AP validation": 0.877,
+   "deep learning": true,
+   "seuil": 1.071528835229538,
+   "persistance (s)": 5,
+   "détectées": 8,
+   "oubliées": 1,
+   "délai médian (s)": 50.0,
+   "fausses alertes": 6,
+   "fausses alertes / h": 7.47,
+   "coût": 56
+  }
+ ],
+ "test": {
+  "référence": {
+   "détecteur": "Isolation Forest (normal : entraînement)",
+   "réglage": {
+    "T": 16,
+    "arbres": 300,
+    "échantillons": 1.0
+   },
+   "seuil": 0.45074845801895075,
+   "persistance (s)": 20,
+   "AP test": 0.748,
+   "détectées": 8,
+   "oubliées": 0,
+   "délai médian (s)": 77.0,
+   "fausses alertes": 10,
+   "fausses alertes / h": 13.85,
+   "coût": 10,
+   "par expérience": [
+    {
+     "expérience": "valve1/3",
+     "anomalie (s)": 404,
+     "détectée": true,
+     "délai (s)": 82,
+     "fausses alertes": 0,
+     "fonctionnement normal évalué (min)": 5.7
+    },
+    {
+     "expérience": "valve1/7",
+     "anomalie (s)": 405,
+     "détectée": true,
+     "délai (s)": 98,
+     "fausses alertes": 0,
+     "fonctionnement normal évalué (min)": 4.8
+    },
+    {
+     "expérience": "valve1/11",
+     "anomalie (s)": 399,
+     "détectée": true,
+     "délai (s)": 83,
+     "fausses alertes": 0,
+     "fonctionnement normal évalué (min)": 5.7
+    },
+    {
+     "expérience": "valve1/15",
+     "anomalie (s)": 404,
+     "détectée": true,
+     "délai (s)": 70,
+     "fausses alertes": 0,
+     "fonctionnement normal évalué (min)": 5.8
+    },
+    {
+     "expérience": "valve2/3",
+     "anomalie (s)": 395,
+     "détectée": true,
+     "délai (s)": 72,
+     "fausses alertes": 0,
+     "fonctionnement normal évalué (min)": 3.3
+    },
+    {
+     "expérience": "other/3",
+     "anomalie (s)": 395,
+     "détectée": true,
+     "délai (s)": 0,
+     "fausses alertes": 1,
+     "fonctionnement normal évalué (min)": 6.6
+    },
+    {
+     "expérience": "other/7",
+     "anomalie (s)": 403,
+     "détectée": true,
+     "délai (s)": 140,
+     "fausses alertes": 4,
+     "fonctionnement normal évalué (min)": 5.7
+    },
+    {
+     "expérience": "other/11",
+     "anomalie (s)": 309,
+     "détectée": true,
+     "délai (s)": 11,
+     "fausses alertes": 5,
+     "fonctionnement normal évalué (min)": 5.7
+    }
+   ]
+  },
+  "deep learning": {
+   "détecteur": "autoencodeur convolutif (normal : entraînement)",
+   "réglage": {
+    "T": 32
+   },
+   "seuil": 0.03332140743867237,
+   "persistance (s)": 5,
+   "AP test": 0.578,
+   "détectées": 8,
+   "oubliées": 0,
+   "délai médian (s)": 56.0,
+   "fausses alertes": 15,
+   "fausses alertes / h": 20.77,
+   "coût": 15,
+   "par expérience": [
+    {
+     "expérience": "valve1/3",
+     "anomalie (s)": 404,
+     "détectée": true,
+     "délai (s)": 49,
+     "fausses alertes": 1,
+     "fonctionnement normal évalué (min)": 5.7
+    },
+    {
+     "expérience": "valve1/7",
+     "anomalie (s)": 405,
+     "détectée": true,
+     "délai (s)": 298,
+     "fausses alertes": 1,
+     "fonctionnement normal évalué (min)": 4.8
+    },
+    {
+     "expérience": "valve1/11",
+     "anomalie (s)": 399,
+     "détectée": true,
+     "délai (s)": 89,
+     "fausses alertes": 0,
+     "fonctionnement normal évalué (min)": 5.7
+    },
+    {
+     "expérience": "valve1/15",
+     "anomalie (s)": 404,
+     "détectée": true,
+     "délai (s)": 133,
+     "fausses alertes": 0,
+     "fonctionnement normal évalué (min)": 5.8
+    },
+    {
+     "expérience": "valve2/3",
+     "anomalie (s)": 395,
+     "détectée": true,
+     "délai (s)": 63,
+     "fausses alertes": 3,
+     "fonctionnement normal évalué (min)": 3.3
+    },
+    {
+     "expérience": "other/3",
+     "anomalie (s)": 395,
+     "détectée": true,
+     "délai (s)": 0,
+     "fausses alertes": 4,
+     "fonctionnement normal évalué (min)": 6.6
+    },
+    {
+     "expérience": "other/7",
+     "anomalie (s)": 403,
+     "détectée": true,
+     "délai (s)": 0,
+     "fausses alertes": 3,
+     "fonctionnement normal évalué (min)": 5.7
+    },
+    {
+     "expérience": "other/11",
+     "anomalie (s)": 309,
+     "détectée": true,
+     "délai (s)": 0,
+     "fausses alertes": 3,
+     "fonctionnement normal évalué (min)": 5.7
+    }
+   ]
+  }
+ },
+ "capteurs (validation) : erreur pendant l'anomalie / erreur normale": {
+  "Volume Flow RateRMS": 51.2,
+  "Accelerometer1RMS": 23.2,
+  "Accelerometer2RMS": 17.6,
+  "Thermocouple": 16.9,
+  "Current": 2.4,
+  "Pressure": 1.5,
+  "Voltage": 1.2,
+  "Temperature": 0.9
+ }
+}

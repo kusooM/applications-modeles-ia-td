@@ -333,7 +333,20 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    ...
+    - **Les données** sont lourdes (NEU-DET, SKAB, Construction-PPE : des centaines de Mo) et ne changent pas :
+      Git garde *toutes* les versions de chaque fichier, donc le dépôt grossirait à chaque modification, pour
+      rien. Elles ont aussi leur propre licence et leur propre source (Kaggle, release GitHub).
+    - **`.venv/`** dépend de la machine (Windows ou Linux, chemins absolus, binaires compilés) : copié sur un
+      autre ordinateur, il ne marche pas. Ce qui se versionne, c'est sa *recette* : `pyproject.toml` et
+      `uv.lock`.
+    - **Les poids** sont des fichiers binaires souvent gros (YOLO, EfficientNet : plusieurs dizaines de Mo) :
+      Git ne sait pas en montrer les différences, et GitHub refuse au-delà de 100 Mo.
+
+    **Comment les obtenir quand même :** les données se téléchargent depuis leur source (instructions du
+    README, `tp.charger_skab()`), l'environnement se recrée avec `uv sync`, et les poids se retrouvent soit en
+    relançant l'entraînement (dont le code est versionné), soit par un lien de téléchargement (release GitHub,
+    disque partagé). Exception assumée dans le projet : les poids *petits* des modèles retenus sont versionnés
+    dans `projet/`, pour que le pipeline se relance en moins de 15 minutes.
     """)
     return
 
@@ -364,8 +377,12 @@ def _(mo):
 def _():
     def formes():
         """Vos réponses : un tuple par question."""
-        # TODO 1
-        raise NotImplementedError("À compléter")
+        # a. une seule image : (8, 8)
+        # b. chaque image aplatie en 64 valeurs : (1797, 64)
+        # c. moyenne sur les images, pixel par pixel : (8, 8)
+        # d. moyenne de chaque image sur ses pixels : (1797,)
+        # e. None ajoute un axe de taille 1 (le canal) : (1797, 1, 8, 8)
+        return (8, 8), (1797, 64), (8, 8), (1797,), (1797, 1, 8, 8)
     return (formes,)
 
 
@@ -418,8 +435,10 @@ def _(mo):
 def _(np):
     def normaliser(X_train, X):
         """Centre et réduit chaque colonne de X avec la moyenne et l'écart-type de X_train."""
-        # TODO 2
-        raise NotImplementedError("À compléter")
+        moyenne = X_train.mean(axis=0)
+        ecart = X_train.std(axis=0)
+        ecart = np.where(ecart == 0, 1.0, ecart)  # pixel constant : on évite la division par 0
+        return (X - moyenne) / ecart
     return (normaliser,)
 
 
@@ -448,12 +467,10 @@ def _(nn):
     class Classifieur(nn.Module):
         def __init__(self):
             super().__init__()
-            # TODO 3 : définissez les couches
-            raise NotImplementedError("À compléter")
+            self.couches = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10))
 
         def forward(self, x):  # x : (n, 64)
-            # TODO 3 : renvoyez les scores, de forme (n, 10)
-            raise NotImplementedError("À compléter")
+            return self.couches(x)
     return (Classifieur,)
 
 
@@ -505,8 +522,15 @@ def _(mo):
 def _(np):
     def une_epoque(modele, chargeur, critere, optimiseur):
         """Parcourt une fois les données d'entraînement. Renvoie la moyenne des pertes des lots."""
-        # TODO 4
-        raise NotImplementedError("À compléter")
+        modele.train()
+        pertes = []
+        for x, y in chargeur:
+            optimiseur.zero_grad()
+            perte = critere(modele(x), y)
+            perte.backward()
+            optimiseur.step()
+            pertes.append(perte.item())
+        return float(np.mean(pertes))
     return (une_epoque,)
 
 
@@ -533,8 +557,13 @@ def _(mo):
 def _(torch):
     def evaluer(modele, chargeur):
         """Taux de bonnes réponses du modèle sur les données du chargeur."""
-        # TODO 5
-        raise NotImplementedError("À compléter")
+        modele.eval()
+        bons, total = 0, 0
+        with torch.no_grad():
+            for x, y in chargeur:
+                bons += (modele(x).argmax(dim=1) == y).sum().item()
+                total += len(y)
+        return bons / total
     return (evaluer,)
 
 
@@ -601,7 +630,18 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    ...
+    **Non** : après 30 époques, le réseau fait 96,8 % en validation et la régression logistique 98,2 %. Sur
+    des images de 8 x 8 déjà centrées et réduites, une frontière linéaire suffit presque ; le réseau, avec
+    ses 2 410 paramètres et 1 200 exemples, n'apporte rien.
+
+    **Avant de conclure**, il faut vérifier que l'écart n'est pas dû au hasard d'un seul entraînement. J'ai
+    relancé avec 5 graines : 96,5 % à 97,0 % (moyenne 96,8 %, écart-type 0,2 point). L'écart avec la
+    référence (1,4 point) est donc bien plus grand que la variation due à la graine. Il faudrait aussi :
+    regarder si la perte a fini de descendre (30 époques suffisent-elles ?), essayer quelques réglages du
+    réseau (taille de la couche cachée, learning rate) choisis sur la validation, comme on règle la
+    régression logistique, et, avec 597 images de validation, garder en tête qu'un point représente
+    6 images seulement. Avec dropout 0,2, 5 graines donnent 97,0 % en moyenne : +0,2 point, de l'ordre de
+    la variation due à la graine, donc pas de conclusion possible.
     """)
     return
 
@@ -621,12 +661,13 @@ def _(mo):
 @app.cell
 def _(Classifieur, torch):
     def sauver(modele, chemin):
-        # TODO 6
-        raise NotImplementedError("À compléter")
+        torch.save(modele.state_dict(), chemin)
 
     def recharger(chemin):
-        # TODO 6
-        raise NotImplementedError("À compléter")
+        modele = Classifieur()
+        modele.load_state_dict(torch.load(chemin, map_location="cpu"))
+        modele.eval()
+        return modele
     return recharger, sauver
 
 
@@ -672,8 +713,12 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
+    1. `nn.Linear` traite la dernière dimension comme les entrées et toutes les autres comme le lot : le
+       tenseur `(32, 8, 8)` est vu comme 32 x 8 = **256** lignes de **8** valeurs, d'où `256x8`. Le `64x32`
+       est la matrice de poids de la première couche (64 entrées, 32 neurones cachés, transposée dans le
+       calcul). Le produit est impossible car 8 ≠ 64.
+    2. Il faut aplatir chaque image en un vecteur de 64 valeurs avant l'appel, comme à la question b du
+       TODO 1 : `x = x.reshape(len(x), -1)` (ou `x.flatten(1)`), ce qui donne la forme `(32, 64)`.
     """)
     return
 

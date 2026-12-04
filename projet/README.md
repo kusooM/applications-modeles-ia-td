@@ -1,48 +1,60 @@
-# Projet Usine 4.0
+# Projet Usine 4.0 : le pipeline
 
-Le sujet, l'organisation et la notation sont dans [`SUJET.md`](SUJET.md). Le rapport pour la direction de l'usine
-est [`rapport.pdf`](rapport.pdf) (source : [`rapport.html`](rapport.html)).
+Le sujet est dans [`SUJET.md`](SUJET.md), le rapport pour la direction de l'usine dans [`rapport.pdf`](rapport.pdf).
 
-## Ordre de lancement des notebooks
+## Relancer tout
 
-Depuis la racine du dépôt, après `uv sync`, avec NEU-DET décompressé dans `donnees/NEU/` (README du dépôt,
-section Données). SKAB se télécharge tout seul au premier lancement de la brique 3.
-
-| Ordre | Notebook | Contenu | Durée avec les sauvegardes |
-|---|---|---|---|
-| 1 | `brique1_classification.py` | Type de défaut : baseline HOG + LBP + SVM, feature extraction et fine-tuning d'EfficientNet-B0, sur la validation | environ 2 min |
-| 2 | `brique2_localisation.py` | Localisation : baseline par écart au fond local, YOLOv8n fine-tuné, seuil choisi par le coût, sur la validation | environ 2 min |
-| 3 | `brique3_maintenance.py` | Volet au choix, maintenance des pompes (SKAB) : références classiques et autoencodeurs, seuil par le coût, puis **test** | environ 2 min |
-| 4 | `brique4_systeme.py` | Système complet : choix sur la validation, cadence sur CPU, optimisation, robustesse, **mesure unique sur le test**, plan de suivi | environ 2 min |
-
-Lancer un notebook : `uv run marimo edit projet/brique1_classification.py` (et ainsi de suite). Pour tout
-relancer sans interface et régénérer les copies avec sorties :
+Depuis la racine du dépôt, après `uv sync`, avec NEU-DET décompressé dans `donnees/NEU/` (README du cours,
+section Données). SKAB se télécharge tout seul au premier lancement.
 
 ```bash
-uv run marimo export html projet/brique1_classification.py -o projet/__marimo__/brique1_classification.html
-uv run marimo export html projet/brique2_localisation.py -o projet/__marimo__/brique2_localisation.html
-uv run marimo export html projet/brique3_maintenance.py -o projet/__marimo__/brique3_maintenance.html
-uv run marimo export html projet/brique4_systeme.py -o projet/__marimo__/brique4_systeme.html
+uv run python projet/pipeline.py            # environ 3 min sur un PC de bureau sans GPU (mesuré : 2,3 min)
+uv run python projet/pipeline.py --chrono   # remesure aussi les temps de traitement par image (+1 min)
 ```
 
-Le bouton d'entraînement de YOLO (brique 2) n'est utile que si ses poids sont absents.
+Le pipeline va des données jusqu'aux résultats sur le test, pour les trois parties, sans rien réentraîner : il
+recharge les poids et les grilles de réglage de `sauvegardes/`. Il écrit :
 
-## Ce qui est sauvegardé
+| Fichier | Contenu |
+|---|---|
+| `resultats/inspection.json` | partie 1 : référence et YOLOv8n, seuil, découpage, résolution, robustesse, test global et par type |
+| `resultats/defauts_rares.json` | partie 2 : les 9 systèmes (A à I) sur la validation et sur le test, réglages, solution retenue |
+| `resultats/maintenance.json` | partie 3 : grille et seuils (validation), test global et expérience par expérience, capteurs |
+| `resultats/figures/` | les figures du rapport |
+| `resultats/duree_pipeline.txt` | la durée de la dernière exécution |
 
-Les poids des modèles retenus et les résultats des calculs longs sont dans `resultats_brique1/` à
-`resultats_brique4/`. Les notebooks les rechargent au lieu de réentraîner ou de remesurer ; supprimez un fichier
-pour refaire le calcul correspondant :
+## Organisation du code
 
-- `resultats_brique1/finetune_meilleur.pt` : EfficientNet-B0 fine-tuné (environ 3 min pour tout refaire) ;
-- `resultats_brique2/yolo_neu_20ep.pt` : YOLOv8n fine-tuné, 20 époques (18 min sur CPU) ; grille de la baseline ;
-- `resultats_brique3/ae_*.pt` : les 6 autoencodeurs SKAB (environ 1 min) ; grille des références ;
-- `resultats_brique4/optimisations_validation.json` : temps de traitement mesurés (environ 1 min pour remesurer) ;
-  `yolo_neu_20ep_320.torchscript` : modèle exporté.
+| Fichier | Rôle |
+|---|---|
+| `pipeline.py` | point d'entrée : enchaîne les trois parties |
+| `commun.py` | chemins, hypothèses de coût, découpage NEU-DET, mesure des détections, entraînement de YOLO |
+| `inspection.py` | partie 1, inspection des tôles |
+| `defauts_rares_donnees.py`, `defauts_rares.py` | partie 2, défauts rares : jeux réduits, puis comparaison des solutions |
+| `maintenance.py` | partie 3, maintenance des pompes (SKAB) |
+| `figures.py` | figures du rapport |
+
+## Les sauvegardes et les entraînements
+
+Supprimer un fichier de `sauvegardes/` fait refaire le calcul correspondant au lancement suivant : le code
+d'entraînement est dans le pipeline.
+
+| Sauvegarde | Ce qu'elle évite | Durée pour la refaire (CPU) |
+|---|---|---|
+| `yolo_complet.pt` | YOLOv8n fine-tuné sur l'entraînement complet (20 époques, 320 px) | environ 18 min |
+| `yolo_rare15.pt`, `yolo_rare15_surech.pt` | les deux détecteurs de la partie 2 | environ 17 min chacun |
+| `reference_localisation_grille.json` | les 320 réglages de la localisation classique | quelques minutes |
+| `skab_ae_*.pt`, `skab_grille_validation.json` | les 12 autoencodeurs et la grille SKAB | environ 3 min |
+| `cadence.json` | les temps par image (dépendent de la machine) | 1 min, avec `--chrono` |
+
+Les deux détecteurs de la partie 2 peuvent aussi être entraînés seuls : `uv run python projet/defauts_rares_donnees.py`.
 
 ## Découpage des données
 
 - NEU-DET : un seul découpage pour tout le projet, `tp.decoupage_neu()` (100 images de test et 20 de validation
-  par type, le reste en entraînement). Le test n'est lu que dans la section 7 de la brique 4.
-- SKAB : découpage par expérience (brique 3, section 1) ; le test n'est lu que dans la section 7 de la brique 3.
+  par type, le reste en entraînement), pour la classification comme pour la détection.
+- Partie 2 : seul l'entraînement est réduit (15 images contenant une inclusion, toutes les autres images qui en
+  contiennent sont retirées) ; validation et test inchangés.
+- SKAB : découpage par expérience (rang dans le groupe : `r % 4 == 3` test, `r % 4 == 1` validation).
 
-Les copies avec sorties sont dans `__marimo__/`. `brique_modele.py` est le gabarit fourni.
+Dans les trois parties, tous les choix sont faits sur la validation ; le test n'est lu qu'à la dernière étape.

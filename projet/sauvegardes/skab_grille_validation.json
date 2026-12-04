@@ -1,0 +1,602 @@
+[
+ {
+  "protocole": "entraînement",
+  "méthode": "écart maximal",
+  "réglage": {
+   "T": 16
+  },
+  "AP validation": 0.6502
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "écart maximal",
+  "réglage": {
+   "T": 32
+  },
+  "AP validation": 0.6347
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "écart maximal",
+  "réglage": {
+   "T": 64
+  },
+  "AP validation": 0.6263
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 16,
+   "variance": 0.8
+  },
+  "AP validation": 0.6345
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 16,
+   "variance": 0.9
+  },
+  "AP validation": 0.6422
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 16,
+   "variance": 0.95
+  },
+  "AP validation": 0.6308
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 16,
+   "variance": 0.99
+  },
+  "AP validation": 0.5559
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 32,
+   "variance": 0.8
+  },
+  "AP validation": 0.6249
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 32,
+   "variance": 0.9
+  },
+  "AP validation": 0.6366
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 32,
+   "variance": 0.95
+  },
+  "AP validation": 0.6351
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 32,
+   "variance": 0.99
+  },
+  "AP validation": 0.568
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 64,
+   "variance": 0.8
+  },
+  "AP validation": 0.6091
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 64,
+   "variance": 0.9
+  },
+  "AP validation": 0.6229
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 64,
+   "variance": 0.95
+  },
+  "AP validation": 0.622
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 64,
+   "variance": 0.99
+  },
+  "AP validation": 0.5695
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 16,
+   "arbres": 100,
+   "échantillons": 256
+  },
+  "AP validation": 0.7044
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 16,
+   "arbres": 100,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.7942
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 16,
+   "arbres": 300,
+   "échantillons": 256
+  },
+  "AP validation": 0.7157
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 16,
+   "arbres": 300,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.818
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 32,
+   "arbres": 100,
+   "échantillons": 256
+  },
+  "AP validation": 0.6624
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 32,
+   "arbres": 100,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.7934
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 32,
+   "arbres": 300,
+   "échantillons": 256
+  },
+  "AP validation": 0.6856
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 32,
+   "arbres": 300,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.8062
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 64,
+   "arbres": 100,
+   "échantillons": 256
+  },
+  "AP validation": 0.6929
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 64,
+   "arbres": 100,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.7836
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 64,
+   "arbres": 300,
+   "échantillons": 256
+  },
+  "AP validation": 0.709
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 64,
+   "arbres": 300,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.7859
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "autoencodeur convolutif",
+  "réglage": {
+   "T": 16
+  },
+  "AP validation": 0.6691
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "autoencodeur convolutif",
+  "réglage": {
+   "T": 32
+  },
+  "AP validation": 0.6811
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "autoencodeur convolutif",
+  "réglage": {
+   "T": 64
+  },
+  "AP validation": 0.6732
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "autoencodeur LSTM",
+  "réglage": {
+   "T": 16
+  },
+  "AP validation": 0.6353
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "autoencodeur LSTM",
+  "réglage": {
+   "T": 32
+  },
+  "AP validation": 0.6306
+ },
+ {
+  "protocole": "entraînement",
+  "méthode": "autoencodeur LSTM",
+  "réglage": {
+   "T": 64
+  },
+  "AP validation": 0.6265
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "écart maximal",
+  "réglage": {
+   "T": 16
+  },
+  "AP validation": 0.8705
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "écart maximal",
+  "réglage": {
+   "T": 32
+  },
+  "AP validation": 0.866
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "écart maximal",
+  "réglage": {
+   "T": 64
+  },
+  "AP validation": 0.8479
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 16,
+   "variance": 0.8
+  },
+  "AP validation": 0.7208
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 16,
+   "variance": 0.9
+  },
+  "AP validation": 0.7042
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 16,
+   "variance": 0.95
+  },
+  "AP validation": 0.6918
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 16,
+   "variance": 0.99
+  },
+  "AP validation": 0.6827
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 32,
+   "variance": 0.8
+  },
+  "AP validation": 0.7294
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 32,
+   "variance": 0.9
+  },
+  "AP validation": 0.6981
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 32,
+   "variance": 0.95
+  },
+  "AP validation": 0.6851
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 32,
+   "variance": 0.99
+  },
+  "AP validation": 0.6829
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 64,
+   "variance": 0.8
+  },
+  "AP validation": 0.7282
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 64,
+   "variance": 0.9
+  },
+  "AP validation": 0.6972
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 64,
+   "variance": 0.95
+  },
+  "AP validation": 0.6805
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "ACP",
+  "réglage": {
+   "T": 64,
+   "variance": 0.99
+  },
+  "AP validation": 0.679
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 16,
+   "arbres": 100,
+   "échantillons": 256
+  },
+  "AP validation": 0.8535
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 16,
+   "arbres": 100,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.8686
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 16,
+   "arbres": 300,
+   "échantillons": 256
+  },
+  "AP validation": 0.8669
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 16,
+   "arbres": 300,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.8783
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 32,
+   "arbres": 100,
+   "échantillons": 256
+  },
+  "AP validation": 0.8415
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 32,
+   "arbres": 100,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.8646
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 32,
+   "arbres": 300,
+   "échantillons": 256
+  },
+  "AP validation": 0.8547
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 32,
+   "arbres": 300,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.8716
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 64,
+   "arbres": 100,
+   "échantillons": 256
+  },
+  "AP validation": 0.8271
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 64,
+   "arbres": 100,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.8559
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 64,
+   "arbres": 300,
+   "échantillons": 256
+  },
+  "AP validation": 0.8503
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "Isolation Forest",
+  "réglage": {
+   "T": 64,
+   "arbres": 300,
+   "échantillons": 1.0
+  },
+  "AP validation": 0.8553
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "autoencodeur convolutif",
+  "réglage": {
+   "T": 16
+  },
+  "AP validation": 0.8562
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "autoencodeur convolutif",
+  "réglage": {
+   "T": 32
+  },
+  "AP validation": 0.8515
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "autoencodeur convolutif",
+  "réglage": {
+   "T": 64
+  },
+  "AP validation": 0.8736
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "autoencodeur LSTM",
+  "réglage": {
+   "T": 16
+  },
+  "AP validation": 0.856
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "autoencodeur LSTM",
+  "réglage": {
+   "T": 32
+  },
+  "AP validation": 0.877
+ },
+ {
+  "protocole": "démarrage",
+  "méthode": "autoencodeur LSTM",
+  "réglage": {
+   "T": 64
+  },
+  "AP validation": 0.8693
+ }
+]
