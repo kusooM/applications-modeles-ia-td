@@ -10,8 +10,8 @@ surveillance des pompes (SKAB), avec une recommandation pour l'usine : [`projet/
 | Membre | Dossier des TD |
 |---|---|
 | Salim Oueslati | [`salim_oueslati/`](salim_oueslati/) |
-| … | … |
-| … | … |
+| Youssef El Haiti | [`youssef_el_haiti/`](youssef_el_haiti/) |
+| Omar Afdali | [`omar_afdali/`](omar_afdali/) |
 
 ## Installation (une fois)
 

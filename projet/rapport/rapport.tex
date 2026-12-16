@@ -1,0 +1,260 @@
+% Rapport du projet Usine 4.0.
+% Compilation : pdflatex, deux fois (ou Overleaf, compilateur pdfLaTeX).
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+
+% Membres du groupe.
+\newcommand{\membres}{Salim Oueslati, Youssef El Haiti, Omar Afdali}
+
+% Figures produites par projet/pipeline.py (dépôt), ou dossier figures/ (Overleaf).
+\graphicspath{{../resultats/figures/}{figures/}}
+
+\definecolor{bleu}{HTML}{257DE0}
+\definecolor{fond}{HTML}{F3F7FC}
+\definecolor{gris}{HTML}{555555}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newtcolorbox{encadre}{enhanced,breakable,colback=fond,frame hidden,boxrule=0pt,sharp corners,
+  borderline west={3pt}{0pt}{bleu},left=10pt}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\hypersetup{pdftitle={Inspection des tôles et surveillance des pompes}}
+
+\begin{document}
+
+{\LARGE\bfseries Inspection des tôles et surveillance des pompes\par}
+\smallskip
+{\color{gris}Projet Usine 4.0 -- Application au deep learning, ING3 option IA, CY Tech\par
+Membres : \membres\par
+Rapport destiné à la direction de l'usine\par}
+\medskip
+
+\begin{encadre}
+\textbf{En bref.} Nous avons étudié vos deux besoins sur des données publiques proches des vôtres, avec des mesures faites une seule fois sur des données jamais utilisées pour concevoir les systèmes.
+
+\begin{itemize}
+  \item \textbf{Inspection des tôles : déployer sous conditions.} Notre système repère \textbf{85~\%} des défauts sur 600~photos de test, contre \textbf{35~\%} pour une méthode classique bien réglée, et nomme correctement le type du défaut sur \textbf{95~\%} des photos. Il traite une photo en moins de 20~ms sur un seul cœur d'un PC de bureau, sans carte graphique. Conditions : commencer en aide aux opérateurs, mesurer d'abord les fausses alertes sur des tôles saines, garantir une image nette et peu bruitée.
+  \item \textbf{Défauts rares :} avec 15~photos seulement d'un défaut (nous avons pris l'inclusion), le système ne trouve plus que \textbf{64~\%} de ces défauts au lieu de \textbf{89~\%}. Nos solutions regagnent peu (67~\% pour la meilleure). \textbf{Déployer sous conditions} : utiliser le système comme aide pour ce défaut, et collecter dès le premier jour chaque cas confirmé par les opérateurs pour réentraîner.
+  \item \textbf{Pompes : ne pas déployer en l'état, lancer un essai pilote.} Sur 8~essais de test, toutes les anomalies sont signalées, mais avec 10 à 15~fausses alertes, soit environ 14 par heure de fonctionnement normal. Le modèle de deep learning ne fait pas mieux qu'une méthode classique : c'est elle que nous proposons d'essayer.
+\end{itemize}
+\end{encadre}
+
+\section{Les deux besoins, les données et nos hypothèses}\label{sec:besoins}
+
+\textbf{Tôles.} Aujourd'hui, des opérateurs regardent défiler les tôles et signalent les défauts ; le contrôle est fatigant et irrégulier. Vous nous avez demandé si une caméra et un modèle de vision pouvaient reconnaître le type d'un défaut et le localiser, y compris pour des défauts rares sur la ligne, dont on n'aura que quelques photos. Nous avons utilisé le jeu public \textbf{NEU-DET} : 1\,800~photos de 200 $\times$ 200~pixels en niveaux de gris, six types de défauts (crazing ou faïençage, inclusion, patches ou taches, pitted surface ou piqûres, rolled-in scale ou calamine incrustée, scratches ou rayures), 300~photos par type, avec la position de chaque défaut dessinée à la main.
+
+\textbf{Pompes.} Vous voulez anticiper les pannes de vos pompes à partir de leurs capteurs. Nous avons utilisé le jeu public \textbf{SKAB} : 34~essais sur un banc de pompe à eau, 8 capteurs (vibrations, courant, pression, températures, tension, débit) mesurés chaque seconde, et dans chaque essai une vraie anomalie provoquée (fermeture de vanne, etc.) et repérée.
+
+\textbf{Nos hypothèses de coût, à valider avec vous.} Un système d'alerte se règle toujours entre deux erreurs : manquer un défaut, ou déranger pour rien. Le bon réglage dépend de ce que coûte chacune. Nous avons fixé :
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm}}
+  \toprule
+  \textbf{Besoin} & \textbf{Défaut ou panne manqué} & \textbf{Fausse alerte} & \textbf{Rapport retenu} \\
+  \midrule
+  Tôles & Tôle défectueuse livrée, réclamation du client & Quelques secondes de vérification par l'opérateur & 1 défaut manqué = 10~fausses alertes \\
+  Défauts rares (inclusion) & Inclusion manquée \emph{ou mal nommée} : elle appelle une action propre (isoler la bobine, prévenir l'aciérie) & idem & 1 inclusion manquée ou mal nommée = 10~fausses alertes \\
+  Pompes & Panne non anticipée : arrêt et réparation, environ 10\,000~\texteuro{} & Déplacement d'un technicien, environ 200~\texteuro{} & 1 panne manquée = 50~fausses alertes \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+Tous les seuils d'alerte de ce rapport découlent de ces rapports. S'ils sont faux, les seuils changent mais la méthode reste la même : il suffit de relancer le calcul avec vos chiffres.
+
+\section{Notre démarche : des mesures dignes de confiance}
+
+\begin{itemize}
+  \item \textbf{Trois lots de données séparés.} Pour chaque type de défaut, 100~photos ont été mises de côté pour l'examen final (le \emph{test}, 600~photos), 20 pour les réglages (la \emph{validation}, 120~photos) et le reste (1\,080~photos) pour l'apprentissage. Le même découpage sert à toutes les méthodes. Pour les pompes, les essais entiers sont répartis (17 pour l'apprentissage, 9 pour la validation, 8 pour le test), car deux secondes voisines d'un même essai se ressemblent trop pour être séparées.
+  \item \textbf{Le test ne sert qu'une fois.} Tous les choix (méthode, seuil, résolution des images, solution pour les défauts rares) ont été faits sur la validation, par des règles écrites avant la mesure. Le test n'est lu qu'à la toute fin.
+  \item \textbf{Une référence sérieuse sans deep learning}, réglée avec le même soin sur la même validation, pour chaque partie. Le deep learning n'est retenu que s'il fait mieux qu'elle.
+  \item \textbf{Des résultats type par type} et essai par essai, car un bon score global peut cacher un type de défaut jamais reconnu.
+  \item \textbf{Le travail se relance} : une commande refait toute l'étude, des données jusqu'aux résultats du test, en 2,3~minutes sur un PC de bureau (README du dépôt).
+\end{itemize}
+
+\section{Inspection des tôles}
+
+\subsection{Les solutions comparées}
+
+\textbf{Référence classique.} Pour localiser, on compare chaque point de la photo à l'aspect moyen de la tôle autour de lui et l'on encadre les zones qui s'en écartent ; 320 réglages ont été essayés sur la validation. Pour nommer le type, un classifieur SVM sur des descripteurs de texture et de contours (HOG, LBP) atteint 95,8~\% sur la validation.
+
+\textbf{Deep learning.} Un détecteur d'objets léger (\textbf{YOLOv8n}, pré-entraîné sur des photos courantes) adapté à nos photos en 18~minutes sur un PC ordinaire. Il encadre chaque défaut et lui donne un type avec un score de confiance. Nous gardons les cadres dont la confiance dépasse \textbf{0,10} : c'est le seuil qui minimise le coût sur la validation (10 $\times$ défauts manqués + fausses alertes ; à 0,05, il y a 4,7~fausses alertes par photo, à 0,20 on manque 22~\% des défauts).
+
+\textbf{Un ou deux modèles ?} Nous avons comparé sur la validation le type donné par le détecteur (98,3~\% de photos justes) à celui d'un classifieur séparé construit sur un réseau pré-entraîné (97,5~\%). Le classifieur n'apporte rien : le système est \textbf{un seul modèle}, plus simple à maintenir et plus rapide.
+
+\textbf{Résolution des images.} Réduire les photos accélère le calcul. Règle fixée à l'avance : garder la résolution la plus rapide dont le coût de validation n'augmente pas de plus de 5~\%. Elle retient \textbf{224~pixels} (coût de validation +1,8~\%, 17~ms par photo sur un cœur au lieu de 31~ms).
+
+\subsection{Résultats sur les 600~photos de test}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X R{2.6cm} R{2.6cm}}
+  \toprule
+  \textbf{Mesure sur le test (600~photos, 1\,438~défauts)} & \textbf{Méthode classique} & \textbf{Système retenu} \\
+  \midrule
+  Défauts trouvés (rappel) & 35,1~\% & \textbf{85,3~\%} \\
+  Défauts trouvés avec le bon type & 32,3~\% & \textbf{85,0~\%} \\
+  Type de la photo correct & 91,5~\% & \textbf{95,0~\%} \\
+  Fausses alertes par photo & 1,04 & 1,44 \\
+  Coût (10 $\times$ défauts manqués + fausses alertes) & 9\,953 & \textbf{2\,986} \\
+  Temps par photo, un cœur de processeur (95~\% des photos en moins de) & 27~ms (35~ms) & 17~ms (22~ms) \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+Le deep learning apporte un gain net : le système trouve \textbf{2,4 fois plus de défauts} et son coût est \textbf{3,3 fois plus faible}, pour un temps de traitement plus court. La méthode classique a un peu moins de fausses alertes, mais seulement parce qu'elle trouve peu de choses : elle laisse passer deux défauts sur trois. Sur le seul type de la photo, l'écart est faible (95,0~\% contre 91,5~\%) : c'est la \textbf{localisation} qui fait la différence. Un défaut est compté \og trouvé\fg{} si un cadre le recouvre suffisamment (au moins 30~\% de recouvrement, le critère usuel étant 50~\%) : les bords des défauts diffus sont flous, et un critère plus strict compterait comme manqués des défauts signalés au bon endroit.
+
+\textbf{La réduction de résolution a coûté plus que prévu.} À 320~pixels, le même modèle aurait trouvé 91,2~\% des défauts sur le test (coût 2\,673, mais 2,35~fausses alertes par photo). La validation (120~photos) avait sous-estimé cette perte. Nous ne changeons pas le choix après coup, ce serait régler sur le test ; mais comme la cadence est tenue largement à 320~pixels, nous conseillons de garder cette résolution si le PC le permet.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig1_rappel_par_type_test.png}
+  \caption{Défauts trouvés type par type sur le test.}\label{fig:1}
+\end{figure}
+
+\subsection{Où le système se trompe}
+
+Quatre types sur six sont trouvés à près de 90~\% ou plus (patches 94~\%, scratches 96~\%, inclusion 89~\%, pitted surface 89~\%). Deux types posent problème : le \textbf{crazing} (61~\% trouvés, 92~défauts manqués sur 236 ; 10~photos sur 100 sans aucun cadre) et le \textbf{rolled-in scale} (81~\%). Ce sont des textures diffuses, sans contour net, que les annotateurs découpent eux-mêmes de façon assez arbitraire (figure~\ref{fig:2}) : une partie des \og défauts manqués\fg{} est en réalité signalée, mais découpée autrement. Le type de la photo est juste à 90~\% pour crazing et inclusion, 93~\% pour patches, 99 à 100~\% pour les trois autres. Si votre ligne produit beaucoup de faïençage, c'est sur ce défaut qu'il faudra concentrer l'effort (plus de photos annotées, consignes d'annotation précises).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=1\linewidth]{fig2_exemples_test.png}
+  \caption{Une photo de test par type. En vert, les défauts dessinés par les annotateurs ; en rouge, les cadres proposés par le système.}\label{fig:2}
+\end{figure}
+
+\textbf{Robustesse.} Sur la validation, nous avons dégradé les photos sans rien réentraîner (figure~\ref{fig:3}). Le système résiste aux changements d'éclairage (sous-exposition : 84~\% des défauts trouvés au lieu de 88~\%), mais \textbf{pas au flou ni au bruit} : avec un flou léger, il ne trouve plus que 58~\% des défauts et ne nomme bien que 65~\% des photos ; avec un bruit modéré, 30~\% et 38~\%. Les photos de NEU-DET ont été prises dans des conditions stables. Il faudra soit garantir la qualité d'image (optique, éclairage, nettoyage régulier de la caméra), soit réentraîner avec des images dégradées.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{fig3_robustesse_validation.png}
+  \caption{Défauts trouvés et type juste sur la validation, selon la dégradation de l'image.}\label{fig:3}
+\end{figure}
+
+\textbf{La cadence est tenue largement.} Mesuré photo par photo comme sur la ligne (lecture, calcul, sélection des cadres) sur un PC de bureau (Intel Core i5-12400F, sans carte graphique), le système prend 10~ms par photo avec tous les cœurs et 17~ms sur un seul (95~\% des photos en moins de 22~ms) : près de 50 fois moins que la seconde disponible. Un PC de bureau suffit, et il pourrait servir plusieurs caméras.
+
+\section{Les défauts rares}
+
+\textbf{La question.} Certains défauts n'apparaîtront que quelques fois par an sur votre ligne. Pour le simuler, nous avons choisi l'\textbf{inclusion} (particule étrangère prise dans le métal) : c'est un défaut qui appelle une action propre (isoler la bobine, prévenir l'aciérie), donc qu'il faut à la fois trouver \emph{et} nommer. Nous n'en avons gardé que \textbf{15~photos} dans l'apprentissage, au lieu de 180, pour toutes les méthodes. Des inclusions apparaissent aussi sur 49~photos rangées sous d'autres types (rayures, taches) : ces photos ont été retirées aussi, sinon le système aurait vu bien plus de 15 exemples. La validation et le test gardent toutes leurs inclusions (65 et 354~défauts), pour mesurer honnêtement ce que vaut le système sur ce défaut.
+
+\textbf{Les solutions essayées}, toutes réglées sur la validation avec la règle de coût du tableau de la section \ref{sec:besoins}, au même point de fonctionnement que le système des tôles :
+
+\begin{itemize}
+  \item \textbf{F. Un seuil plus bas pour le défaut rare} : le système, moins sûr de lui sur ce type, signale ses inclusions dès une confiance de 0,05 au lieu de 0,10. Aucun réentraînement.
+  \item \textbf{G. Le rééquilibrage} : chacune des 15~photos est présentée 12 fois à l'apprentissage, chaque fois transformée différemment (assemblage de plusieurs photos, retournement, changement d'échelle et de luminosité), pour que l'inclusion pèse autant que les autres types. Un réentraînement de 15~minutes.
+  \item \textbf{H et I. Un classifieur spécialisé}, construit sur un réseau pré-entraîné sur des millions de photos courantes, qui renomme \og inclusion\fg{} les cadres d'une photo dont il est sûr qu'elle en contient.
+  \item Côté classique, le même classifieur SVM avec les classes pondérées (C).
+\end{itemize}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X R{2.4cm} R{2.2cm} R{1.9cm} R{1.5cm}}
+  \toprule
+  \textbf{Mesure sur le test (354 inclusions)} & \textbf{Inclusions trouvées et bien nommées} & \textbf{Photos d'inclusion bien nommées} & \textbf{Fausses alertes par photo} & \textbf{Coût} \\
+  \midrule
+  A. Méthode classique, apprentissage complet & 28,2~\% & 89,2~\% & 1,04 & 10\,023 \\
+  B. Méthode classique, 15~photos & 10,5~\% & 31,5~\% & 1,04 & 10\,653 \\
+  C. Méthode classique, 15~photos, classes pondérées & 22,9~\% & 67,6~\% & 1,04 & 10\,213 \\
+  D. Système des tôles, apprentissage complet (180~photos) & 88,7~\% & 90,1~\% & 1,44 & 2\,996 \\
+  E. Même système, 15~photos & 63,6~\% & 88,3~\% & 1,36 & 4\,025 \\
+  F. E + seuil plus bas pour l'inclusion & 70,6~\% & 88,3~\% & 1,80 & 4\,042 \\
+  \textbf{G. Rééquilibrage (retenu sur la validation)} & \textbf{66,7~\%} & 90,1~\% & 1,18 & \textbf{3\,957} \\
+  H, I. E ou G + classifieur spécialisé & \multicolumn{4}{c}{identiques à E et G} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+{\footnotesize\color{gris}Coût = 10 $\times$ (inclusions manquées ou mal nommées + autres défauts manqués) + fausses alertes, sur les 600~photos de test.\par}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig4_defauts_rares.png}
+  \caption{Inclusions trouvées et bien nommées, pour chaque système (lettres du tableau), sur la validation et sur le test.}\label{fig:4}
+\end{figure}
+
+\textbf{Ce que l'on perd.} Avec 15~photos au lieu de 180, le système ne trouve plus que \textbf{64~\%} des inclusions au lieu de 89~\% : une inclusion sur trois passe. La perte porte sur la \textbf{localisation} : quand le système trouve une inclusion, il la nomme presque toujours bien, et le type des photos d'inclusion reste juste à 88~\%. La méthode classique s'effondre davantage : elle ne nomme plus que 32~\% des photos d'inclusion (89~\% avec toutes les photos), et elle ne trouvait déjà que 28~\% des inclusions avec l'apprentissage complet. Même réduit à 15~photos, le deep learning reste plus de deux fois meilleur que la méthode classique avec 180.
+
+\textbf{Ce que nos solutions font regagner : peu.} Sur la validation, le rééquilibrage (G) et le seuil abaissé (F) remontent tous deux de 60~\% à 72~\% ; le rééquilibrage, qui ajoute moins de fausses alertes, a le coût le plus faible et a été retenu. Sur le test, il ne regagne que \textbf{3~points} (66,7~\%), avec moins de fausses alertes que sans lui (1,18 par photo au lieu de 1,36). Le seuil abaissé aurait regagné 7~points sur le test, mais au prix de 0,44 fausse alerte de plus par photo : son coût n'est pas meilleur. Le classifieur spécialisé n'apporte rien : les photos qu'il reconnaît comme inclusions sont celles que le détecteur nommait déjà correctement. Avec 65 inclusions seulement en validation, l'écart entre ces solutions n'est pas certain ; ce qui est sûr, c'est qu'\textbf{aucune ne remplace des photos supplémentaires} : il reste 22~points entre la meilleure solution et le système entraîné avec 180~photos.
+
+\section{Maintenance des pompes}
+
+\subsection{Ce qui sert de \og normal\fg{}}
+
+Un détecteur d'anomalies apprend ce qu'est un fonctionnement normal, puis alerte quand la pompe s'en écarte. Deux définitions du normal ont été comparées sur la validation, sur les mêmes secondes : (1) les statistiques des capteurs calculées sur les essais d'apprentissage, puis appliquées telles quelles à toute nouvelle pompe ; (2) chaque pompe calibrée sur ses 400 premières secondes, supposées normales, comme on le ferait à la mise en service. La seconde sépare mieux, seconde par seconde, le normal de l'anormal (précision moyenne de 0,73 à 0,88 sur la validation, contre 0,64 à 0,82), mais elle échoue quand la pompe est déjà anormale à sa mise en service : trois des cinq méthodes manquent alors une anomalie de validation (dans l'essai other/1, l'anomalie commence dès 104~s, pendant la calibration). Ramenée au coût, \textbf{la première définition l'emporte pour chacune des cinq méthodes} (par exemple 8 contre 32 pour l'Isolation Forest) : c'est elle qui est retenue.
+
+\subsection{Les solutions comparées}
+
+Trois méthodes classiques (le plus grand écart d'un capteur à la normale ; une analyse en composantes principales ; une Isolation Forest, ensemble d'arbres qui isolent les situations atypiques) et deux réseaux de neurones (autoencodeurs convolutif et LSTM, qui apprennent à reproduire le fonctionnement normal et alertent quand ils n'y arrivent plus), toutes réglées sur la validation (33 réglages par définition du normal, 66 en tout). Une alerte n'est levée que si le score dépasse le seuil pendant plusieurs secondes de suite ; le seuil et cette durée sont choisis pour minimiser le coût (50 $\times$ pannes manquées + fausses alertes) sur la validation. Avec cette définition, toutes les méthodes détectent les 9 anomalies de validation ; la meilleure référence (Isolation Forest, 8~fausses alertes) fait mieux que le meilleur réseau (autoencodeur convolutif, 17~fausses alertes).
+
+\subsection{Résultats sur les 8~essais de test}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X R{3.2cm} R{3.2cm}}
+  \toprule
+  \textbf{Mesure sur le test (8~essais, une anomalie chacun)} & \textbf{Isolation Forest (référence)} & \textbf{Autoencodeur convolutif} \\
+  \midrule
+  Anomalies détectées & 8 sur 8 & 8 sur 8 \\
+  Fausses alertes (par heure de fonctionnement normal) & \textbf{10 (13,9 / h)} & 15 (20,8 / h) \\
+  Délai médian avant la première alerte & 77~s & 56~s \\
+  Coût (50 $\times$ pannes manquées + fausses alertes) & \textbf{10} & 15 \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X R{2.1cm} R{2.1cm} R{2.4cm} R{2.1cm} R{2.4cm}}
+  \toprule
+  \textbf{Essai de test} & \textbf{Durée de l'anomalie} & \textbf{Délai (référence)} & \textbf{Fausses alertes (référence)} & \textbf{Délai (réseau)} & \textbf{Fausses alertes (réseau)} \\
+  \midrule
+  valve1/3 & 404~s & 82~s & 0 & 49~s & 1 \\
+  valve1/7 & 405~s & 98~s & 0 & 298~s & 1 \\
+  valve1/11 & 399~s & 83~s & 0 & 89~s & 0 \\
+  valve1/15 & 404~s & 70~s & 0 & 133~s & 0 \\
+  valve2/3 & 395~s & 72~s & 0 & 63~s & 3 \\
+  other/3 & 395~s & 0~s & 1 & 0~s & 4 \\
+  other/7 & 403~s & 140~s & 4 & 0~s & 3 \\
+  other/11 & 309~s & 11~s & 5 & 0~s & 3 \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Analyse.} Les deux méthodes ne manquent aucune anomalie. La référence est plus sobre : sur les essais \og vanne\fg{} (valve1, valve2), elle ne lève aucune fausse alerte et prévient en 70 à 98~s, alors que les anomalies durent environ 400~s. Ses fausses alertes viennent toutes des essais \og other\fg{}, dont le fonctionnement normal est plus agité. Le réseau prévient parfois plus tôt (délai médian 56~s), mais une fois après près de 5~minutes (valve1/7), et il dérange une fois et demie plus souvent. Un délai de 0~s signifie que l'alerte était déjà levée au début de l'anomalie : c'est utile, mais cela traduit aussi un score souvent proche du seuil (figure~\ref{fig:5}). Sur la validation, ce sont le \textbf{débit} (erreur de reconstruction 51 fois plus forte qu'en fonctionnement normal), les \textbf{vibrations} (18 et 23 fois) et la température du thermocouple (17 fois) qui s'écartent le plus de la normale pendant les anomalies, contre 1 à 2,4 fois pour le courant, la pression, la tension et la température : c'est l'information à donner au technicien avec l'alerte.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig5_pompes_test.png}
+  \caption{Score de l'autoencodeur sur quatre essais de test (échelle logarithmique). En orange, l'anomalie ; en pointillés, le seuil. Les 400 premières secondes ne sont pas évaluées.}\label{fig:5}
+\end{figure}
+
+\textbf{Limites.} Un banc d'essai et non vos pompes, des anomalies provoquées, une par essai, et 8~essais de test : les taux de fausses alertes reposent sur environ 43~minutes de fonctionnement normal. Une seule panne manquée de plus changerait le classement. Avec 14~fausses alertes par heure, un technicien serait dérangé en permanence : c'est inexploitable tel quel.
+
+\section{Nos recommandations}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}X}
+  \toprule
+  \textbf{Besoin} & \textbf{Recommandation} & \textbf{Pourquoi, et à quelles conditions} \\
+  \midrule
+  Inspection des tôles & \textbf{Déployer sous conditions} & Coût 3,3 fois plus faible que la méthode classique, cadence tenue sur un PC de bureau. Conditions : (1) commencer en \textbf{aide à l'opérateur}, qui confirme les alertes, et non en tri automatique ; (2) mesurer d'abord les fausses alertes sur des \textbf{tôles saines} : NEU-DET ne contient que des tôles défectueuses, ce chiffre est inconnu ; (3) garantir une \textbf{image nette} (le système perd un tiers de ses détections avec un flou léger, les deux tiers avec un bruit modéré) ; (4) valider avec vous le rapport de coût de 10 pour 1 ; (5) surveiller en service la luminosité, le contraste et la confiance moyenne des cadres, et faire vérifier chaque jour un échantillon de tôles sans alerte. \\
+  \addlinespace
+  Défauts rares & \textbf{Déployer sous conditions, avec collecte de photos} & Avec 15~photos, le système trouve deux défauts rares sur trois (contre 9 sur 10 avec 180~photos), soit plus du double de la méthode classique ; nos solutions (rééquilibrage, seuil abaissé) ne regagnent que 3 à 7~points. Conditions : (1) le défaut rare ne doit \textbf{jamais être un tri automatique} : un opérateur vérifie toute tôle signalée, et un contrôle visuel renforcé reste en place pour ce défaut ; (2) \textbf{photographier et annoter chaque défaut rare confirmé}, y compris ceux que le système a manqués, et réentraîner dès que l'on dispose de quelques dizaines de cas ; (3) mesurer de nouveau sur un jeu de test figé avant chaque mise à jour. \\
+  \addlinespace
+  Maintenance des pompes & \textbf{Ne pas déployer en l'état ; essai pilote} & Toutes les anomalies de test sont signalées, le plus souvent une à deux minutes après leur début, mais au prix de 14~fausses alertes par heure, et sur trop peu d'essais pour conclure. Le deep learning ne fait pas mieux que la méthode classique, plus simple : c'est elle qu'il faut essayer. Pilote proposé : plusieurs semaines sur quelques pompes, en parallèle de la maintenance actuelle, sans décision automatique, avec les interventions réelles comme vérité, pour réapprendre le \og normal\fg{} de vos pompes et régler le seuil sur vos coûts. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\bigskip
+{\small\color{gris}\textbf{Usage des outils d'IA.} Nous avons utilisé un assistant d'IA (Claude, d'Anthropic) pour écrire une grande partie du code du pipeline et une première version de ce rapport, à partir de nos notebooks de TD et de nos briques de projet ; tous les chiffres viennent de l'exécution du pipeline du dépôt.\par}
+
+\end{document}
