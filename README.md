@@ -10,8 +10,8 @@ surveillance des pompes (SKAB), avec une recommandation pour l'usine : [`projet/
 | Membre | Rôle dans le projet | Dossier des TD |
 |---|---|---|
 | Salim Oueslati | évaluation des modèles, rapport, dépôt Git (push) | [`salim_oueslati/`](salim_oueslati/) |
-| Youssef El Haiti | entraînement des modèles | `youssef_el_haiti/` (TD pas encore déposés) |
-| Omar Afdali | entraînement des modèles | `omar_afdali/` (TD pas encore déposés) |
+| Youssef El Haiti | entraînement des modèles | [`youssef_el_haiti/`](youssef_el_haiti/) |
+| Omar Afdali | entraînement des modèles | [`omar_afdali/`](omar_afdali/) |
 
 ## Installation (une fois)
 

@@ -22,7 +22,7 @@ def _():
     from sklearn.linear_model import LogisticRegression
     from torch.utils.data import DataLoader, TensorDataset
 
-    sys.path.insert(0, str(Path(mo.notebook_dir()) / "outils"))
+    sys.path.insert(0, str(Path(mo.notebook_dir()).parent / "outils"))
     import tests_tp5 as tests
     import tp_utils as tp
 
