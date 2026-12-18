@@ -1,4 +1,4 @@
-# Projet Usine 4.0 : groupe …
+# Projet Usine 4.0
 
 Application au deep learning, ING3 option IA, CY Tech. Enseignant : Franklin Brasa.
 
@@ -10,8 +10,8 @@ surveillance des pompes (SKAB), avec une recommandation pour l'usine : [`projet/
 | Membre | Dossier des TD |
 |---|---|
 | Salim Oueslati | [`salim_oueslati/`](salim_oueslati/) |
-| Youssef El Haiti | [`youssef_el_haiti/`](youssef_el_haiti/) |
-| Omar Afdali | [`omar_afdali/`](omar_afdali/) |
+| Youssef El Haiti | `youssef_el_haiti/` (TD pas encore déposés) |
+| Omar Afdali | `omar_afdali/` (TD pas encore déposés) |
 
 ## Installation (une fois)
 
@@ -44,4 +44,10 @@ dans [`projet/README.md`](projet/README.md)).
 
 ## Usage des outils d'IA
 
-…
+Nous avons utilisé Claude (Anthropic), un assistant d'IA, pour une part importante de ce rendu :
+
+- **Projet** : Claude a écrit une grande partie du code du pipeline (`projet/`), une première version du rapport et
+  sa version LaTeX, ainsi qu'une grande partie des README. Le pipeline reprend la logique de nos briques de novembre ;
+  Claude a aussi participé à la brique 1.
+- **TD de Salim Oueslati** : Claude a complété le code et rédigé les réponses des TD 5, 5a et 5b, et a participé au TD 1.
+- **Chiffres** : tous les résultats viennent de l'exécution du code du dépôt.

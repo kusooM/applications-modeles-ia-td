@@ -44,12 +44,12 @@ Rapport destiné à la direction de l'usine\par}
 \medskip
 
 \begin{encadre}
-\textbf{En bref.} Nous avons étudié vos deux besoins sur des données publiques proches des vôtres, avec des mesures faites une seule fois sur des données jamais utilisées pour concevoir les systèmes.
+\textbf{En bref.} Nous avons étudié vos deux besoins sur des données publiques proches des vôtres, avec des mesures faites sur des données de test mises de côté, qui n'ont servi ni à l'apprentissage ni au choix des réglages.
 
 \begin{itemize}
   \item \textbf{Inspection des tôles : déployer sous conditions.} Notre système repère \textbf{85~\%} des défauts sur 600~photos de test, contre \textbf{35~\%} pour une méthode classique bien réglée, et nomme correctement le type du défaut sur \textbf{95~\%} des photos. Il traite une photo en moins de 20~ms sur un seul cœur d'un PC de bureau, sans carte graphique. Conditions : commencer en aide aux opérateurs, mesurer d'abord les fausses alertes sur des tôles saines, garantir une image nette et peu bruitée.
   \item \textbf{Défauts rares :} avec 15~photos seulement d'un défaut (nous avons pris l'inclusion), le système ne trouve plus que \textbf{64~\%} de ces défauts au lieu de \textbf{89~\%}. Nos solutions regagnent peu (67~\% pour la meilleure). \textbf{Déployer sous conditions} : utiliser le système comme aide pour ce défaut, et collecter dès le premier jour chaque cas confirmé par les opérateurs pour réentraîner.
-  \item \textbf{Pompes : ne pas déployer en l'état, lancer un essai pilote.} Sur 8~essais de test, toutes les anomalies sont signalées, mais avec 10 à 15~fausses alertes, soit environ 14 par heure de fonctionnement normal. Le modèle de deep learning ne fait pas mieux qu'une méthode classique : c'est elle que nous proposons d'essayer.
+  \item \textbf{Pompes : ne pas déployer en l'état, lancer un essai pilote.} Sur 8~essais de test, toutes les anomalies sont signalées, mais avec 10 à 15~fausses alertes, soit environ 14 par heure de fonctionnement normal. Avec les réglages retenus, le deep learning ne fait pas mieux qu'une méthode classique : c'est elle que nous proposons d'essayer en premier.
 \end{itemize}
 \end{encadre}
 
@@ -79,7 +79,8 @@ Tous les seuils d'alerte de ce rapport découlent de ces rapports. S'ils sont fa
 
 \begin{itemize}
   \item \textbf{Trois lots de données séparés.} Pour chaque type de défaut, 100~photos ont été mises de côté pour l'examen final (le \emph{test}, 600~photos), 20 pour les réglages (la \emph{validation}, 120~photos) et le reste (1\,080~photos) pour l'apprentissage. Le même découpage sert à toutes les méthodes. Pour les pompes, les essais entiers sont répartis (17 pour l'apprentissage, 9 pour la validation, 8 pour le test), car deux secondes voisines d'un même essai se ressemblent trop pour être séparées.
-  \item \textbf{Le test ne sert qu'une fois.} Tous les choix (méthode, seuil, résolution des images, solution pour les défauts rares) ont été faits sur la validation, par des règles écrites avant la mesure. Le test n'est lu qu'à la toute fin.
+  \item \textbf{Le test ne sert pas à régler.} Tous les choix (méthode, seuil, résolution des images, solution pour les défauts rares) ont été faits sur la validation, et non d'après les scores de test.
+  \item \textbf{Le test a cependant été mesuré plusieurs fois.} Pour les tôles et les pompes, une première version du projet l'avait déjà mesuré en novembre. Le système des tôles et ses résultats n'ont pas changé depuis ; pour les pompes, la méthode a changé entre les deux mesures (partie 5, limites). Pour les défauts rares, le test a été mesuré de nouveau après la correction d'une erreur : des photos contenant des inclusions étaient restées dans l'apprentissage réduit. Ces résultats sont donc à confirmer sur des données nouvelles.
   \item \textbf{Une référence sérieuse sans deep learning}, réglée avec le même soin sur la même validation, pour chaque partie. Le deep learning n'est retenu que s'il fait mieux qu'elle.
   \item \textbf{Des résultats type par type} et essai par essai, car un bon score global peut cacher un type de défaut jamais reconnu.
   \item \textbf{Le travail se relance} : une commande refait toute l'étude, des données jusqu'aux résultats du test, en 2,3~minutes sur un PC de bureau (README du dépôt).
@@ -116,7 +117,7 @@ Tous les seuils d'alerte de ce rapport découlent de ces rapports. S'ils sont fa
 
 Le deep learning apporte un gain net : le système trouve \textbf{2,4 fois plus de défauts} et son coût est \textbf{3,3 fois plus faible}, pour un temps de traitement plus court. La méthode classique a un peu moins de fausses alertes, mais seulement parce qu'elle trouve peu de choses : elle laisse passer deux défauts sur trois. Sur le seul type de la photo, l'écart est faible (95,0~\% contre 91,5~\%) : c'est la \textbf{localisation} qui fait la différence. Un défaut est compté \og trouvé\fg{} si un cadre le recouvre suffisamment (au moins 30~\% de recouvrement, le critère usuel étant 50~\%) : les bords des défauts diffus sont flous, et un critère plus strict compterait comme manqués des défauts signalés au bon endroit.
 
-\textbf{La réduction de résolution a coûté plus que prévu.} À 320~pixels, le même modèle aurait trouvé 91,2~\% des défauts sur le test (coût 2\,673, mais 2,35~fausses alertes par photo). La validation (120~photos) avait sous-estimé cette perte. Nous ne changeons pas le choix après coup, ce serait régler sur le test ; mais comme la cadence est tenue largement à 320~pixels, nous conseillons de garder cette résolution si le PC le permet.
+\textbf{La réduction de résolution a coûté plus que prévu.} À 320~pixels, le même modèle aurait trouvé 91,2~\% des défauts sur le test (coût 2\,673, mais 2,35~fausses alertes par photo). La validation (120~photos) avait sous-estimé cette perte. Nous gardons 224~pixels : changer d'avis d'après ce résultat reviendrait à régler sur le test. Le choix entre 224 et 320~pixels devra être refait sur un nouveau lot de photos de votre ligne, avant le déploiement ; la cadence permet les deux.
 
 \begin{figure}[htbp]
   \centering
@@ -236,7 +237,7 @@ Trois méthodes classiques (le plus grand écart d'un capteur à la normale ; un
   \caption{Score de l'autoencodeur sur quatre essais de test (échelle logarithmique). En orange, l'anomalie ; en pointillés, le seuil. Les 400 premières secondes ne sont pas évaluées.}\label{fig:5}
 \end{figure}
 
-\textbf{Limites.} Un banc d'essai et non vos pompes, des anomalies provoquées, une par essai, et 8~essais de test : les taux de fausses alertes reposent sur environ 43~minutes de fonctionnement normal. Une seule panne manquée de plus changerait le classement. Avec 14~fausses alertes par heure, un technicien serait dérangé en permanence : c'est inexploitable tel quel.
+\textbf{Limites.} Un banc d'essai et non vos pompes, des anomalies provoquées, une par essai, et 8~essais de test : les taux de fausses alertes reposent sur environ 43~minutes de fonctionnement normal. Une seule panne manquée de plus changerait le classement. Ce classement dépend aussi de la définition du normal : dans notre première version, où chaque pompe était calibrée sur ses 400 premières secondes, l'autoencodeur LSTM détectait lui aussi les 8 anomalies de test, avec seulement 4~fausses alertes (5,5 par heure). Nous ne l'avons pas retenu, car il manquait une anomalie de validation, mais nous ne pouvons pas conclure que le deep learning est inutile ici. Avec 14~fausses alertes par heure, un technicien serait dérangé en permanence : c'est inexploitable tel quel.
 
 \section{Nos recommandations}
 
@@ -249,7 +250,7 @@ Trois méthodes classiques (le plus grand écart d'un capteur à la normale ; un
   \addlinespace
   Défauts rares & \textbf{Déployer sous conditions, avec collecte de photos} & Avec 15~photos, le système trouve deux défauts rares sur trois (contre 9 sur 10 avec 180~photos), soit plus du double de la méthode classique ; nos solutions (rééquilibrage, seuil abaissé) ne regagnent que 3 à 7~points. Conditions : (1) le défaut rare ne doit \textbf{jamais être un tri automatique} : un opérateur vérifie toute tôle signalée, et un contrôle visuel renforcé reste en place pour ce défaut ; (2) \textbf{photographier et annoter chaque défaut rare confirmé}, y compris ceux que le système a manqués, et réentraîner dès que l'on dispose de quelques dizaines de cas ; (3) mesurer de nouveau sur un jeu de test figé avant chaque mise à jour. \\
   \addlinespace
-  Maintenance des pompes & \textbf{Ne pas déployer en l'état ; essai pilote} & Toutes les anomalies de test sont signalées, le plus souvent une à deux minutes après leur début, mais au prix de 14~fausses alertes par heure, et sur trop peu d'essais pour conclure. Le deep learning ne fait pas mieux que la méthode classique, plus simple : c'est elle qu'il faut essayer. Pilote proposé : plusieurs semaines sur quelques pompes, en parallèle de la maintenance actuelle, sans décision automatique, avec les interventions réelles comme vérité, pour réapprendre le \og normal\fg{} de vos pompes et régler le seuil sur vos coûts. \\
+  Maintenance des pompes & \textbf{Ne pas déployer en l'état ; essai pilote} & Toutes les anomalies de test sont signalées, le plus souvent une à deux minutes après leur début, mais au prix de 14~fausses alertes par heure, et sur trop peu d'essais pour conclure. Avec les réglages retenus, le deep learning ne fait pas mieux que la méthode classique, plus simple : c'est elle qu'il faut essayer en premier, en lui comparant l'autoencodeur LSTM sur les données du pilote. Pilote proposé : plusieurs semaines sur quelques pompes, en parallèle de la maintenance actuelle, sans décision automatique, avec les interventions réelles comme vérité, pour réapprendre le \og normal\fg{} de vos pompes et régler le seuil sur vos coûts. \\
   \bottomrule
 \end{tabularx}
 \end{center}

@@ -57,4 +57,6 @@ Les deux détecteurs de la partie 2 peuvent aussi être entraînés seuls : `uv 
   contiennent sont retirées) ; validation et test inchangés.
 - SKAB : découpage par expérience (rang dans le groupe : `r % 4 == 3` test, `r % 4 == 1` validation).
 
-Dans les trois parties, tous les choix sont faits sur la validation ; le test n'est lu qu'à la dernière étape.
+Dans les trois parties, tous les choix sont faits sur la validation ; dans le
+pipeline, le test n'est lu qu'à la dernière étape. Il avait déjà été mesuré avec des versions antérieures du projet :
+voir la partie 2 du rapport.
